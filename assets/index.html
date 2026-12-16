@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Pemantauan Metana (CH₄) &amp; Aksi Hijau Pesantren</title>
+<!--LEAFLET_CSS-->
+<style>
+  :root {
+    --bg: #e3efe5;
+    --card: #fcfefc;
+    --card-soft: #f2f8f3;
+    --card-mint: #e5f3e8;
+    --border: #cbe0cf;
+    --border-strong: #95be9e;
+    --ink: #153123;
+    --ink-soft: #3b5d4b;
+    --ink-muted: #5d7c6a;
+    --pandan: #175737;
+    --pandan-2: #22754b;
+    --sage: #3f9c6b;
+    --janur: #e5f3a8;
+    --janur-deep: #628518;
+    --pos: #cf4031;
+    --pos-bg: #fff0ee;
+    --pos-bd: #f4bbb3;
+    --neg: #0e7c56;
+    --neg-bg: #e7f9f2;
+    --neg-bd: #9edec6;
+    --awd: #bf730e;
+    --awd-bg: #fff7e6;
+    --awd-bd: #f6cd7c;
+    --mang: #0b7a92;
+    --mang-bg: #e8fbff;
+    --mang-bd: #97dce9;
+    --r-xl: 22px;
+    --r-lg: 16px;
+    --r-md: 12px;
+    --shadow: 0 10px 28px rgba(23, 87, 55, 0.08);
+    --shadow-sm: 0 3px 10px rgba(23, 87, 55, 0.06);
+    --font-head: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --font-mono: Consolas, "Cascadia Code", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 6% 8%, rgba(229, 243, 168, 0.58), transparent 30%),
+      radial-gradient(circle at 94% 6%, rgba(63, 156, 107, 0.16), transparent 34%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cpolygon points='26,4 48,26 26,48 4,26' fill='none' stroke='%23175737' stroke-opacity='0.055' stroke-width='1.1'/%3E%3Cpolygon points='26,15 37,26 26,37 15,26' fill='%233f9c6b' fill-opacity='0.04'/%3E%3C/svg%3E");
+    padding: 16px 22px 34px;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ---- Hero Header + Hanging Ketupat Garland ---- */
+  header.hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: linear-gradient(118deg, #144b2f 0%, #1d6942 54%, #2a8755 100%);
+    color: #ffffff;
+    padding: 18px 26px 22px;
+    box-shadow: 0 14px 32px rgba(20, 75, 47, 0.22);
+    border: 2px solid #2d8254;
+  }
+  header.hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54' viewBox='0 0 54 54'%3E%3Cg fill='none' stroke='%23e5f3a8' stroke-opacity='0.11' stroke-width='1'%3E%3Cpolygon points='27,2 52,27 27,52 2,27'/%3E%3Cpath d='M14,14 L40,40 M40,14 L14,40'/%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  header.hero::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0; height: 9px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='9' viewBox='0 0 22 9'%3E%3Cpolygon points='11,0 22,4.5 11,9 0,4.5' fill='%23e5f3a8' fill-opacity='0.9'/%3E%3Cpolygon points='11,2 17,4.5 11,7 5,4.5' fill='%23175737'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+  }
+  .garland {
+    position: absolute; right: 24px; top: 0; pointer-events: none; opacity: 0.94;
+  }
+  .hero-content {
+    position: relative; z-index: 1; max-width: 78%;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .hero-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill-janur {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--janur); color: var(--pandan);
+    font-weight: 800; font-size: 10.5px; letter-spacing: 0.35px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .pill-glass {
+    font-size: 11px; color: #ebf8ef;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+    padding: 4px 11px; border-radius: 999px;
+  }
+  .pill-sync {
+    font-size: 11px; font-weight: 700; color: var(--janur);
+    background: rgba(11, 44, 27, 0.48); border: 1px solid rgba(229, 243, 168, 0.45);
+    padding: 4px 11px; border-radius: 999px;
+  }
+  .hero h1 { font-family: var(--font-head); font-size: 22px; font-weight: 800; line-height: 1.22; }
+  .hero p { font-size: 12.5px; color: #d9f0e0; }
+
+  /* ---- Sticky 3-Column Full-View Switcher ---- */
+  nav.col-nav {
+    position: sticky;
+    top: 10px;
+    z-index: 1000;
+    background: rgba(252, 254, 252, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 7px;
+    box-shadow: 0 10px 24px rgba(23, 87, 55, 0.12);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cnav-btn {
+    border: 1.5px solid transparent;
+    background: var(--card-soft);
+    border-radius: 13px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all 0.18s ease;
+    color: var(--ink);
+  }
+  .cnav-btn:hover { background: var(--card-mint); border-color: var(--border-strong); }
+  .cnav-btn.active {
+    background: linear-gradient(125deg, var(--pandan) 0%, var(--pandan-2) 100%);
+    color: #ffffff;
+    border-color: var(--pandan);
+    box-shadow: 0 6px 16px rgba(23, 87, 55, 0.28);
+  }
+  .cnav-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ket-medal {
+    width: 34px; height: 34px; flex-shrink: 0;
+    transform: rotate(45deg);
+    border-radius: 8px;
+    background: var(--card-mint);
+    border: 2px solid var(--border-strong);
+    display: grid; place-items: center;
+    margin-left: 4px;
+    transition: all 0.18s;
+  }
+  .ket-medal span {
+    transform: rotate(-45deg);
+    font-family: var(--font-head);
+    font-size: 13px; font-weight: 800; color: var(--pandan);
+  }
+  .cnav-btn.active .ket-medal { background: var(--janur); border-color: #ffffff; }
+  .cnav-kicker {
+    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px;
+    color: var(--ink-muted);
+  }
+  .cnav-btn.active .cnav-kicker { color: var(--janur); }
+  .cnav-title {
+    font-family: var(--font-head); font-size: 14.5px; font-weight: 800; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cnav-sub {
+    font-size: 11px; color: var(--ink-muted); margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cnav-btn.active .cnav-sub { color: #d6eddd; }
+  .cnav-arrow { font-size: 14px; font-weight: 800; opacity: 0.45; flex-shrink: 0; }
+  .cnav-btn.active .cnav-arrow { opacity: 1; color: var(--janur); }
+
+  /* ---- Full-Width View Container ---- */
+  section.view-shell {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: viewIn 0.2s ease-out;
+  }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .view-head {
+    position: relative;
+    padding: 18px 24px 16px;
+    background: linear-gradient(135deg, #eaf6ec 0%, #f5fae8 100%);
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .view-head::before {
+    content: "";
+    position: absolute; left: 0; right: 0; top: 0; height: 6px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='6' viewBox='0 0 18 6'%3E%3Cpolygon points='9,0 18,3 9,6 0,3' fill='%2322754b' fill-opacity='0.68'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+  }
+  .vh-left { display: flex; align-items: center; gap: 14px; }
+  .vh-medal {
+    width: 40px; height: 40px; flex-shrink: 0;
+    transform: rotate(45deg); border-radius: 10px;
+    background: linear-gradient(135deg, var(--pandan), var(--sage));
+    border: 2.5px solid var(--janur);
+    display: grid; place-items: center;
+    box-shadow: 0 5px 12px rgba(23, 87, 55, 0.24);
+    margin-left: 5px;
+  }
+  .vh-medal span {
+    transform: rotate(-45deg);
+    font-family: var(--font-head); font-size: 16px; font-weight: 800; color: #fff;
+  }
+  .view-head h2 {
+    font-family: var(--font-head); font-size: 20px; font-weight: 800; color: var(--pandan); line-height: 1.2;
+  }
+  .view-head p { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+  .view-body {
+    padding: 20px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---- Pill Toggle ---- */
+  .pill-switch {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: var(--card-mint);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px;
+    min-width: 340px;
+  }
+  .pill-switch button {
+    border: none; background: transparent; color: var(--ink-soft);
+    font-family: var(--font-head); font-size: 12.5px; font-weight: 800;
+    padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    transition: all 0.16s;
+  }
+  .pill-switch button:hover { color: var(--pandan); }
+  .pill-switch button.active {
+    background: var(--pandan); color: #fff;
+    box-shadow: 0 4px 12px rgba(23, 87, 55, 0.26);
+  }
+  .pill-switch button span.sub-k {
+    display: block; font-size: 10px; font-weight: 600; opacity: 0.85; font-family: var(--font-body);
+  }
+
+  /* ---- Tiles & Grids ---- */
+  .tile {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 16px 18px;
+  }
+  .tile-white {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .tile-hdr {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 11px;
+  }
+  .tile-hdr h3 {
+    font-family: var(--font-head); font-size: 14.5px; font-weight: 800; color: var(--pandan);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tile-hdr h3 .kd {
+    width: 8px; height: 8px; background: var(--sage); transform: rotate(45deg);
+    display: inline-block; border-radius: 1.5px;
+  }
+  .tile-chip {
+    font-size: 11px; font-weight: 700; color: var(--ink-soft);
+    background: #fff; border: 1px solid var(--border-strong); padding: 3px 10px; border-radius: 999px;
+  }
+  .tile-chip.janur { background: var(--janur); color: var(--pandan); border-color: var(--pandan-2); }
+
+  .row-c1-top { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; align-items: stretch; }
+  .row-c1-prov { display: grid; grid-template-columns: 1.12fr 1fr; gap: 16px; align-items: stretch; }
+  .row-c2-main { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  .row-c3-main { display: grid; grid-template-columns: 0.72fr 1.65fr; gap: 18px; align-items: start; }
+  .row-c3-mid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: stretch; }
+  .row-c3-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ---- Buttons ---- */
+  .cta-btn {
+    width: 100%; border: none;
+    background: linear-gradient(120deg, var(--pandan), var(--pandan-2));
+    color: #ffffff;
+    font-family: var(--font-head); font-size: 13px; font-weight: 800;
+    padding: 11px 16px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 6px 14px rgba(23, 87, 55, 0.24);
+    transition: transform 0.14s, box-shadow 0.14s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+  }
+  .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(23, 87, 55, 0.3); }
+  .cta-ghost {
+    border: 1.5px solid var(--border-strong); background: #fff; color: var(--pandan);
+    font-family: var(--font-head); font-size: 12px; font-weight: 800;
+    padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    transition: all 0.14s; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .cta-ghost:hover { background: var(--card-mint); border-color: var(--pandan); }
+  .cta-sm {
+    font-size: 11px; padding: 4px 10px; border-width: 1px;
+  }
+
+  /* ---- Map Containers & Controls ---- */
+  .map-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .reg-search-wrap { position: relative; flex: 1; min-width: 210px; max-width: 340px; }
+  .reg-dd {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 900;
+    background: #fff; border: 1.5px solid var(--border-strong); border-radius: 12px;
+    box-shadow: 0 12px 26px rgba(23, 87, 55, 0.18);
+    max-height: 240px; overflow-y: auto;
+  }
+  .reg-dd button {
+    width: 100%; text-align: left; border: none; background: transparent;
+    padding: 8px 12px; cursor: pointer; font-size: 12px; color: var(--ink);
+    border-bottom: 1px solid #eef5ef; display: flex; justify-content: space-between; gap: 8px;
+  }
+  .reg-dd button:hover { background: var(--card-mint); color: var(--pandan); }
+  .reg-dd button span.sub { font-size: 10.5px; color: var(--ink-muted); }
+
+  .map-ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ctrl-sel {
+    border: 1px solid var(--border-strong); background: #fff; color: var(--ink);
+    font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    outline: none;
+  }
+  .ctrl-sel:focus { border-color: var(--pandan); }
+  .ctrl-chk {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff; border: 1px solid var(--border-strong); border-radius: 999px;
+    padding: 4px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
+    user-select: none;
+  }
+  .ctrl-chk input { accent-color: var(--pandan); cursor: pointer; }
+  .opac-wrap {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff; border: 1px solid var(--border-strong); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; font-weight: 700; color: var(--ink-soft);
+  }
+  .opac-wrap input[type="range"] { width: 62px; accent-color: var(--pandan); cursor: pointer; }
+
+  .map-box {
+    position: relative;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: #d9ece0;
+  }
+  .lmap { width: 100%; height: 440px; background: #d9ece0; }
+  .lmap-prov { width: 100%; height: 340px; background: #d9ece0; }
+  .lmap-pes { width: 100%; height: 340px; background: #d9ece0; }
+  .leaflet-container { font-family: var(--font-body); }
+  .leaflet-popup-content-wrapper {
+    border-radius: 14px; border: 1.5px solid var(--border-strong);
+    box-shadow: 0 10px 24px rgba(23, 87, 55, 0.2);
+  }
+  .leaflet-popup-content { margin: 11px 13px; font-size: 12px; line-height: 1.45; color: var(--ink); }
+  .pop-title { font-family: var(--font-head); font-size: 14px; font-weight: 800; color: var(--pandan); }
+  .pop-coord { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 1px; }
+  .pop-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 5px; font-size: 11.5px; }
+  .pop-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .pop-btn {
+    border: none; background: var(--pandan); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .pop-btn.sec { background: var(--card-mint); color: var(--pandan); border: 1px solid var(--border-strong); }
+
+  .map-status-bar {
+    margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 11.5px; color: var(--ink-soft);
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px;
+  }
+  .map-offline-badge {
+    position: absolute; bottom: 8px; left: 8px; z-index: 600;
+    background: rgba(255, 255, 255, 0.92); color: var(--ink-soft);
+    border: 1px solid var(--border-strong); border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; padding: 3px 10px; pointer-events: none;
+  }
+
+  .raw-strip {
+    height: 14px; border-radius: 999px; margin-top: 11px;
+    background: linear-gradient(90deg, #1a804d, #6cc072, #f5e27e, #f18244, #8e1a1a);
+    border: 1px solid var(--border-strong);
+  }
+  .dec-pills {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 11px;
+  }
+  .dp {
+    border: 1.5px solid rgba(23,87,55,0.18); border-radius: 10px; padding: 5px 2px;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 800; cursor: pointer;
+    transition: transform 0.12s; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  }
+  .dp small { font-size: 8px; font-weight: 600; opacity: 0.9; font-family: var(--font-body); }
+  .dp:hover { transform: translateY(-2px); }
+  .dp.active { outline: 2.5px solid var(--pandan); outline-offset: 2px; }
+  .cap-row {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--ink-muted); margin-top: 6px;
+  }
+
+  /* ---- Inspector & KPIs (Col 1) ---- */
+  .insp-card {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 11px; height: 100%;
+  }
+  .kpi-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-box {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: 9px 11px;
+  }
+  .kpi-box .kl { font-size: 10.5px; color: var(--ink-muted); font-weight: 700; }
+  .kpi-box .kv { font-family: var(--font-head); font-size: 16.5px; font-weight: 800; color: var(--pandan); margin-top: 1px; }
+  .kpi-box .ks { font-size: 10.5px; color: var(--ink-soft); }
+
+  .lv-meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 5px; }
+  .lv-meter span { height: 9px; border-radius: 4px; opacity: 0.22; }
+  .lv-meter span.on { opacity: 0.9; }
+  .lv-meter span.cur { opacity: 1; outline: 2px solid var(--pandan); outline-offset: 1px; }
+  .lv-badge {
+    font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap;
+  }
+
+  .lc-bars { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .lc-row { display: grid; grid-template-columns: 68px 1fr 44px; align-items: center; gap: 7px; font-size: 11px; }
+  .lc-trk { height: 7px; background: #e5f0e7; border-radius: 999px; overflow: hidden; }
+  .lc-fil { height: 100%; border-radius: 999px; }
+
+  /* ---- Province Table ---- */
+  .mini-sw {
+    display: inline-flex; gap: 3px; background: #fff;
+    border: 1px solid var(--border-strong); border-radius: 999px; padding: 3px;
+  }
+  .mini-sw button {
+    border: none; background: transparent; color: var(--ink-muted);
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .mini-sw button.active { background: var(--pandan); color: #fff; }
+  .tbl-round {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--r-md);
+    overflow: hidden; height: 100%; display: flex; flex-direction: column;
+  }
+  .tbl-scroll { overflow-y: auto; max-height: 340px; flex: 1; }
+  table.btbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.btbl th {
+    position: sticky; top: 0; z-index: 2; background: var(--card-mint); color: var(--pandan);
+    padding: 8px 10px; text-align: left; font-size: 11px; font-family: var(--font-head);
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+  table.btbl td { padding: 7px 10px; border-bottom: 1px solid #edf5ee; color: var(--ink-soft); }
+  table.btbl tbody tr { cursor: pointer; }
+  table.btbl tbody tr:hover { background: #f2faf3; }
+  table.btbl tbody tr.active { background: #dff2e4; color: var(--pandan); font-weight: 700; }
+  .kdot { display: inline-block; width: 9px; height: 9px; transform: rotate(45deg); border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+  .mbar-t { width: 66px; height: 7px; background: #e4efe6; border-radius: 999px; display: inline-block; overflow: hidden; vertical-align: middle; }
+  .mbar-f { height: 100%; border-radius: 999px; }
+
+  /* ---- Factors View (Col 2) ---- */
+  .banner {
+    border-radius: var(--r-lg); padding: 14px 16px; border: 1.5px solid;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+  }
+  .banner.pos { background: var(--pos-bg); border-color: var(--pos-bd); }
+  .banner.neg { background: var(--neg-bg); border-color: var(--neg-bd); }
+  .b-ket {
+    width: 34px; height: 34px; flex-shrink: 0; transform: rotate(45deg);
+    border-radius: 8px; display: grid; place-items: center; margin-left: 4px;
+  }
+  .b-ket span { transform: rotate(-45deg); font-weight: 900; color: #fff; font-size: 14px; }
+  .banner.pos .b-ket { background: var(--pos); }
+  .banner.neg .b-ket { background: var(--neg); }
+
+  .factor-hdr {
+    display: grid; grid-template-columns: 205px 1fr 145px; gap: 14px;
+    font-size: 11px; font-weight: 800; color: var(--ink-muted);
+    padding: 0 12px 8px; border-bottom: 1.5px dashed var(--border-strong); margin-bottom: 10px;
+  }
+  .lolli-row {
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--r-md);
+    padding: 13px 14px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .lolli-row + .lolli-row { margin-top: 10px; }
+  .lolli-row.top { border-color: var(--pandan-2); box-shadow: 0 5px 16px rgba(23,87,55,0.1); }
+  .lolli-main {
+    display: grid; grid-template-columns: 205px 1fr 145px; gap: 14px; align-items: center;
+  }
+  .lolli-note {
+    font-size: 11.5px; color: var(--ink-soft); background: #f6fbf7;
+    border-radius: 8px; padding: 6px 10px; border-left: 3px solid var(--border-strong);
+  }
+  .lolli-row.pos-row .lolli-note { border-left-color: var(--pos); background: #fff7f6; }
+  .lolli-row.neg-row .lolli-note { border-left-color: var(--neg); background: #f1fbf7; }
+
+  .rk-wrap { display: flex; align-items: center; gap: 10px; }
+  .rk-dia {
+    width: 28px; height: 28px; flex-shrink: 0; transform: rotate(45deg);
+    border-radius: 6px; display: grid; place-items: center;
+    background: var(--card-mint); border: 1.5px solid var(--border-strong);
+    color: var(--pandan); margin-left: 3px;
+  }
+  .lolli-row.top .rk-dia { background: var(--pandan); color: var(--janur); border-color: var(--pandan); }
+  .rk-dia span { transform: rotate(-45deg); font-family: var(--font-mono); font-size: 11px; font-weight: 800; }
+  .abs-bar { height: 5px; background: #e6f0e8; border-radius: 999px; overflow: hidden; margin-top: 4px; width: 128px; }
+  .abs-bar > span { display: block; height: 100%; background: var(--sage); border-radius: 999px; }
+  .lolli-row.top .abs-bar > span { background: var(--pandan); }
+
+  .lolli-track {
+    position: relative; height: 26px; background: #eef6ef; border-radius: 999px;
+    border: 1px solid #d2e4d5;
+  }
+  .lolli-zero {
+    position: absolute; left: 50%; top: 2px; bottom: 2px; width: 2px;
+    background: var(--pandan); opacity: 0.45; transform: translateX(-50%);
+  }
+  .lolli-stem { position: absolute; top: 8px; height: 8px; border-radius: 999px; transition: width 0.22s; }
+  .lolli-stem.pos { left: 50%; background: linear-gradient(90deg, #e77b6f, var(--pos)); }
+  .lolli-stem.neg { right: 50%; background: linear-gradient(270deg, #52be96, var(--neg)); }
+  .lolli-head {
+    position: absolute; top: 5px; width: 14px; height: 14px;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 3px; border: 2px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.24);
+    transition: left 0.22s;
+  }
+  .lolli-head.pos { background: var(--pos); }
+  .lolli-head.neg { background: var(--neg); }
+
+  .dir-col { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .dir-pill { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .dir-pill.pos { background: var(--pos-bg); color: var(--pos); border: 1px solid var(--pos-bd); }
+  .dir-pill.neg { background: var(--neg-bg); color: var(--neg); border: 1px solid var(--neg-bd); }
+
+  .share-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border-strong); margin: 8px 0; }
+  .share-bar .s1 { background: var(--pandan-2); }
+  .share-bar .s2 { background: #c5d65c; }
+  .share-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sh-b { background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); padding: 9px 10px; text-align: center; }
+  .sh-b.dom { background: #e8f6eb; border: 1.5px solid var(--pandan-2); }
+
+  .nbr3x3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+  }
+  .ncell {
+    border: 1.5px solid var(--border-strong); background: #fff; border-radius: 10px;
+    padding: 7px 5px; text-align: center; cursor: pointer; font-size: 10.5px;
+    transition: all 0.14s; min-height: 58px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+  }
+  .ncell:hover:not(.sea) { border-color: var(--pandan); transform: translateY(-1px); }
+  .ncell.ctr-on { background: var(--pandan); color: #fff; border-color: var(--pandan); }
+  .ncell.ctr-dim { background: #dce9df; color: var(--ink); }
+  .ncell.nbr-on { background: #f4fae0; border-color: var(--janur-deep); }
+  .ncell.sea { background: #e8f2ec; color: var(--ink-muted); border-style: dashed; cursor: default; opacity: 0.7; }
+  .ncell small { font-size: 9px; opacity: 0.85; line-height: 1.15; }
+
+  /* ---- Pesantren View (Col 3) ---- */
+  .srch {
+    width: 100%; border: 1.5px solid var(--border-strong); background: #fff;
+    border-radius: 999px; padding: 8px 14px; font-size: 12.5px; outline: none; color: var(--ink);
+  }
+  .srch:focus { border-color: var(--pandan); }
+  .f-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0; }
+  .fp-btn {
+    border: 1px solid var(--border-strong); background: #fff; color: var(--ink-soft);
+    font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .fp-btn.active { background: var(--pandan); color: #fff; border-color: var(--pandan); }
+  .plist-scroll { max-height: 620px; overflow-y: auto; padding-right: 3px; }
+  .plist-v { display: flex; flex-direction: column; gap: 7px; }
+  .pcard {
+    text-align: left; border: 1.5px solid var(--border); background: #fff;
+    border-radius: var(--r-md); padding: 10px 12px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px; transition: all 0.14s; width: 100%;
+  }
+  .pcard:hover { border-color: var(--sage); transform: translateX(2px); }
+  .pcard.active {
+    background: linear-gradient(135deg, #e7f6ea, #f5fbe5);
+    border-color: var(--pandan); box-shadow: var(--shadow-sm);
+  }
+  .p-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .p-tag { font-size: 9.5px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px; }
+  .p-tag.awd { background: var(--awd-bg); color: var(--awd); border: 1px solid var(--awd-bd); }
+  .p-tag.rebo { background: var(--neg-bg); color: var(--neg); border: 1px solid var(--neg-bd); }
+  .p-tag.mang { background: var(--mang-bg); color: var(--mang); border: 1px solid var(--mang-bd); }
+
+  .pes-hero-bar {
+    background: linear-gradient(120deg, #e8f5eb, #f4fae6);
+    border: 1.5px solid var(--border-strong); border-radius: var(--r-lg);
+    padding: 13px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+
+  .bco {
+    position: relative; overflow: hidden;
+    border-radius: var(--r-lg); padding: 13px 15px; border: 2px solid;
+    display: flex; gap: 11px; align-items: flex-start;
+  }
+  .bco + .bco { margin-top: 10px; }
+  .bco::after {
+    content: ""; position: absolute; right: -8px; bottom: -10px; width: 56px; height: 56px;
+    opacity: 0.11; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg transform='translate(28,28) rotate(45)' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='-15' y='-15' width='30' height='30'/%3E%3Cline x1='0' y1='-15' x2='0' y2='15'/%3E%3Cline x1='-15' y1='0' x2='15' y2='0'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .bco.awd { background: var(--awd-bg); border-color: var(--awd-bd); }
+  .bco.rebo { background: var(--neg-bg); border-color: var(--neg-bd); }
+  .bco.mang { background: var(--mang-bg); border-color: var(--mang-bd); }
+  .bco-ico {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center; color: #fff; font-size: 16px;
+  }
+  .bco.awd .bco-ico { background: var(--awd); }
+  .bco.rebo .bco-ico { background: var(--neg); }
+  .bco.mang .bco-ico { background: var(--mang); }
+  .bco-k { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+  .bco.awd .bco-k { color: var(--awd); }
+  .bco.rebo .bco-k { color: var(--neg); }
+  .bco.mang .bco-k { color: var(--mang); }
+
+  .inactive-co { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ico-dim {
+    font-size: 10.5px; color: var(--ink-muted); background: #fff;
+    border: 1px dashed var(--border-strong); padding: 3px 9px; border-radius: 999px;
+  }
+
+  .act-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: var(--r-lg);
+    padding: 14px 16px;
+  }
+  .act-card h4 {
+    font-family: var(--font-head); font-size: 13.5px; color: var(--pandan);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+  }
+  .act-list {
+    margin-top: 8px; padding-left: 17px; font-size: 12px; color: var(--ink-soft);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tgt-pill {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+    font-size: 11px; font-weight: 700; color: var(--pandan);
+    background: var(--janur); padding: 4px 11px; border-radius: 999px;
+  }
+
+  /* Custom Leaflet DivIcons */
+  .ket-pin-icon, .co-map-icon, .dir-map-icon { background: transparent; border: none; }
+  .co-badge-map {
+    display: inline-block; white-space: nowrap; font-family: var(--font-head);
+    font-size: 10px; font-weight: 800; color: #fff; padding: 3px 8px; border-radius: 999px;
+    border: 1.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+    transform: translate(-50%, -50%);
+  }
+  .dir-badge-map {
+    display: inline-block; font-size: 9.5px; font-weight: 800; color: #2f5240;
+    background: rgba(255,255,255,0.82); padding: 1px 5px; border-radius: 6px;
+    border: 1px solid rgba(23,87,55,0.22); transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .err-box {
+    background: #fff1ef; border: 2px solid #e08d83; color: #7a2117;
+    border-radius: var(--r-lg); padding: 20px; font-size: 13.5px; text-align: center;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+    background: var(--pandan); color: var(--janur); font-size: 12px; font-weight: 700;
+    padding: 8px 15px; border-radius: 999px; box-shadow: 0 8px 20px rgba(0,0,0,0.24);
+    transition: opacity 0.2s;
+  }
+  .hidden { display: none !important; }
+  .full-span { grid-column: 1 / -1 !important; }
+  .mono { font-family: var(--font-mono); }
+
+  @media (max-width: 1080px) {
+    nav.col-nav { grid-template-columns: 1fr; position: static; }
+    .row-c1-top, .row-c1-prov, .row-c2-main, .row-c3-main, .row-c3-mid, .row-c3-bot { grid-template-columns: 1fr; }
+    .factor-hdr, .lolli-main { grid-template-columns: 1fr; gap: 8px; }
+    .dir-col { align-items: flex-start; text-align: left; }
+    .pill-switch { min-width: 0; width: 100%; }
+    .hero-content { max-width: 100%; }
+    .garland { opacity: 0.2; }
+    .lmap { height: 360px; }
+    .dec-pills { grid-template-columns: repeat(5, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ================= HEADER ================= -->
+  <header class="hero">
+    <svg class="garland" width="215" height="114" viewBox="0 0 215 114" fill="none" aria-hidden="true">
+      <line x1="42" y1="0" x2="42" y2="26" stroke="#e5f3a8" stroke-width="2"/>
+      <g transform="translate(42,48) rotate(45)">
+        <rect x="-15" y="-15" width="30" height="30" rx="4" fill="#32935e" stroke="#e5f3a8" stroke-width="2"/>
+        <rect x="-15" y="-15" width="10" height="10" fill="#52b87c"/>
+        <rect x="5" y="-15" width="10" height="10" fill="#52b87c"/>
+        <rect x="-5" y="-5" width="10" height="10" fill="#e5f3a8"/>
+        <rect x="-15" y="5" width="10" height="10" fill="#52b87c"/>
+        <rect x="5" y="5" width="10" height="10" fill="#52b87c"/>
+        <path d="M-5 -15 V15 M5 -15 V15 M-15 -5 H15 M-15 5 H15" stroke="#144b2f" stroke-width="1"/>
+      </g>
+      <path d="M42 69 L36 83 M42 69 L48 83" stroke="#e5f3a8" stroke-width="2" stroke-linecap="round"/>
+
+      <line x1="108" y1="0" x2="108" y2="35" stroke="#e5f3a8" stroke-width="2.2"/>
+      <g transform="translate(108,62) rotate(45)">
+        <rect x="-19" y="-19" width="38" height="38" rx="4" fill="#e5f3a8" stroke="#ffffff" stroke-width="1.8"/>
+        <rect x="-19" y="-19" width="12.6" height="12.6" fill="#2a8653"/>
+        <rect x="6.4" y="-19" width="12.6" height="12.6" fill="#2a8653"/>
+        <rect x="-6.4" y="-6.4" width="12.8" height="12.8" fill="#52b87c"/>
+        <rect x="-19" y="6.4" width="12.6" height="12.6" fill="#2a8653"/>
+        <rect x="6.4" y="6.4" width="12.6" height="12.6" fill="#2a8653"/>
+        <path d="M-6.4 -19 V19 M6.4 -19 V19 M-19 -6.4 H19 M-19 6.4 H19" stroke="#144b2f" stroke-width="1.2"/>
+      </g>
+      <path d="M108 89 L100 105 M108 89 L116 105" stroke="#e5f3a8" stroke-width="2.2" stroke-linecap="round"/>
+
+      <line x1="172" y1="0" x2="172" y2="18" stroke="#e5f3a8" stroke-width="1.8"/>
+      <g transform="translate(172,38) rotate(45)">
+        <rect x="-13" y="-13" width="26" height="26" rx="3.5" fill="#22754b" stroke="#e5f3a8" stroke-width="1.8"/>
+        <rect x="-4" y="-4" width="8" height="8" fill="#e5f3a8"/>
+        <path d="M-4 -13 V13 M4 -13 V13 M-13 -4 H13 M-13 4 H13" stroke="#123d27" stroke-width="1"/>
+      </g>
+      <path d="M172 57 L167 70 M172 57 L177 70" stroke="#e5f3a8" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+
+    <div class="hero-content">
+      <div class="hero-pills">
+        <span class="pill-janur" id="heroPeriod">◆ Januari 2025 – Juni 2026</span>
+        <span class="pill-glass" id="heroStats">Indonesia · Memuat data...</span>
+        <span class="pill-sync" id="heroSyncPill">Memuat wilayah...</span>
+      </div>
+      <h1>Dashboard Pemantauan Metana (CH₄) &amp; Aksi Hijau Pesantren</h1>
+      <p>Pilih salah satu dari 3 menu utama di bawah untuk menjelajahi peta metana Indonesia, mengetahui faktor pemicunya, dan melihat panduan aksi hijau bagi pesantren.</p>
+    </div>
+  </header>
+
+  <div id="loadError" class="err-box hidden"></div>
+
+  <!-- ================= NAVIGASI 3 KOLOM ================= -->
+  <nav class="col-nav" role="tablist" aria-label="Pilih Menu Dashboard">
+    <button class="cnav-btn active" id="navCol1" type="button" role="tab" aria-selected="true" onclick="switchCol(1)">
+      <div class="cnav-left">
+        <div class="ket-medal"><span>1</span></div>
+        <div style="min-width:0;">
+          <div class="cnav-kicker">Kolom 1</div>
+          <div class="cnav-title">Peta &amp; Tingkat Metana</div>
+          <div class="cnav-sub">Nilai Asli vs Persentil · Rata-rata Provinsi</div>
+        </div>
+      </div>
+      <span class="cnav-arrow">›</span>
+    </button>
+
+    <button class="cnav-btn" id="navCol2" type="button" role="tab" aria-selected="false" onclick="switchCol(2)">
+      <div class="cnav-left">
+        <div class="ket-medal"><span>2</span></div>
+        <div style="min-width:0;">
+          <div class="cnav-kicker">Kolom 2</div>
+          <div class="cnav-title">Faktor Penyebab Metana</div>
+          <div class="cnav-sub">Daerah Sendiri vs Wilayah Tetangga</div>
+        </div>
+      </div>
+      <span class="cnav-arrow">›</span>
+    </button>
+
+    <button class="cnav-btn" id="navCol3" type="button" role="tab" aria-selected="false" onclick="switchCol(3)">
+      <div class="cnav-left">
+        <div class="ket-medal"><span>3</span></div>
+        <div style="min-width:0;">
+          <div class="cnav-kicker">Kolom 3</div>
+          <div class="cnav-title">Rekomendasi Pesantren</div>
+          <div class="cnav-sub">Peta Lokasi · Aksi Sendiri &amp; Sekitar</div>
+        </div>
+      </div>
+      <span class="cnav-arrow">›</span>
+    </button>
+  </nav>
+
+  <!-- =======================================================================
+       KOLOM 1 (FULL): PETA GRID, LEVEL & METANA + RATA-RATA PROVINSI
+       ======================================================================= -->
+  <section class="view-shell" id="viewCol1" role="tabpanel" aria-labelledby="navCol1">
+    <div class="view-head">
+      <div class="vh-left">
+        <div class="vh-medal"><span>1</span></div>
+        <div>
+          <h2>Peta Wilayah &amp; Tingkat Metana (CH₄)</h2>
+          <p>Perbesar peta lalu klik lokasi mana saja untuk melihat nama wilayah, koordinat, kadar metana, dan tingkat prioritasnya.</p>
+        </div>
+      </div>
+      <div class="pill-switch" role="tablist" aria-label="Pilih tampilan metana">
+        <button id="bRaw" type="button" onclick="setMode('raw')">
+          Nilai Asli (Raw)<span class="sub-k">Kadar gas metana (ppb)</span>
+        </button>
+        <button class="active" id="bPct" type="button" onclick="setMode('pct')">
+          Persentil<span class="sub-k">Peringkat Level 1–10</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="view-body">
+      <div class="row-c1-top">
+        <!-- Peta Utama Interaktif -->
+        <div class="tile" style="display:flex;flex-direction:column;">
+          <div class="tile-hdr">
+            <h3><span class="kd"></span> Peta Metana Indonesia (Grid 5×5 km)</h3>
+            <span class="tile-chip janur" id="mTag">Persentil (Level 1–10)</span>
+          </div>
+
+          <div class="map-toolbar">
+            <div class="reg-search-wrap">
+              <input class="srch" id="regSearch" type="text" placeholder="Cari kabupaten/kota atau provinsi..." oninput="onRegSearch()" onfocus="onRegSearch()" autocomplete="off" />
+              <div class="reg-dd hidden" id="regDd"></div>
+            </div>
+            <div class="map-ctrl-group">
+              <select class="ctrl-sel" id="bmMain" aria-label="Pilih peta dasar" onchange="setBasemap('main', this.value)">
+                <option value="light">Peta Terang</option>
+                <option value="osm">Peta Jalan</option>
+                <option value="sat">Citra Satelit</option>
+                <option value="plain">Polos</option>
+              </select>
+              <label class="ctrl-chk">
+                <input type="checkbox" id="chkPesDots" checked onchange="togglePesDots(this.checked)" />
+                Titik Pesantren
+              </label>
+              <label class="opac-wrap" title="Atur transparansi warna peta">
+                Warna
+                <input type="range" id="opacSlider" min="30" max="100" value="80" oninput="setGridOpacity(this.value)" />
+              </label>
+              <button class="cta-ghost cta-sm" type="button" onclick="resetMainMap()">Reset Peta</button>
+            </div>
+          </div>
+
+          <div class="map-box">
+            <div id="mainMap" class="lmap" aria-label="Peta interaktif kadar metana Indonesia"></div>
+            <div id="mainOffline" class="map-offline-badge hidden">Tanpa internet · Menampilkan batas wilayah &amp; data peta</div>
+          </div>
+
+          <div class="map-status-bar">
+            <span id="mHover">Arahkan kursor atau klik pada peta untuk melihat lokasi &amp; koordinat.</span>
+            <span class="mono" id="mCursorCoord" style="font-size:11px;color:var(--ink-muted);">—</span>
+          </div>
+
+          <!-- Legenda Raw -->
+          <div id="lRaw" class="hidden">
+            <div class="raw-strip"></div>
+            <div class="cap-row">
+              <span><strong id="rawMinLbl">—</strong> · Lebih rendah</span>
+              <span>Rata-rata nasional: <strong id="rawMeanLbl">—</strong></span>
+              <span><strong id="rawMaxLbl">—</strong> · Lebih tinggi</span>
+            </div>
+          </div>
+
+          <!-- Legenda Persentil -->
+          <div id="lPct">
+            <div class="dec-pills" id="dPills"></div>
+            <div class="cap-row">
+              <span><strong>Level 1</strong> (10% terendah)</span>
+              <span id="dRst" class="hidden" style="color:var(--pandan);font-weight:800;cursor:pointer;text-decoration:underline;" onclick="setDec(null)">Tampilkan semua level</span>
+              <span id="dHint">Klik tombol level untuk menyaring peta</span>
+              <span><strong>Level 10</strong> (10% tertinggi / darurat)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Wilayah Terpilih -->
+        <div class="tile insp-card">
+          <div>
+            <div class="tile-hdr" style="margin-bottom:9px;">
+              <h3><span class="kd"></span> Wilayah Terpilih</h3>
+              <span class="lv-badge" id="sLvBadge">—</span>
+            </div>
+
+            <div class="tile-white" style="margin-bottom:9px;">
+              <div style="font-size:10.5px;color:var(--ink-muted);font-weight:700;text-transform:uppercase;">Nama Wilayah</div>
+              <div style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--pandan);line-height:1.25;margin-top:2px;" id="sName">—</div>
+              <div style="font-size:12px;color:var(--ink-soft);" id="sProv">—</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;padding-top:7px;border-top:1px dashed var(--border);">
+                <div>
+                  <span style="font-size:10px;color:var(--ink-muted);display:block;">Koordinat (Lintang, Bujur)</span>
+                  <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--ink);" id="sCoord">—</span>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button class="cta-ghost cta-sm" type="button" onclick="copyCurrentCoord()">Salin</button>
+                  <button class="cta-ghost cta-sm" type="button" onclick="zoomToSelectedGrid()">Perbesar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-2x2">
+              <div class="kpi-box">
+                <div class="kl">Kadar Metana (CH₄)</div>
+                <div class="kv" id="sRaw">—</div>
+                <div class="ks" id="sDiff">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kl">Peringkat Persentil</div>
+                <div class="kv" id="sPb">—</div>
+                <div class="ks" id="sKat">—</div>
+              </div>
+            </div>
+
+            <div style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-muted);font-weight:700;">
+                <span>Tingkat Prioritas</span>
+                <span id="sLvTxt">—</span>
+              </div>
+              <div class="lv-meter" id="sLvMeter"></div>
+              <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;" id="sLvPlain">—</div>
+            </div>
+
+            <div class="tile-white" style="margin-top:10px;">
+              <div style="font-size:11px;font-weight:800;color:var(--pandan);">Tutupan Lahan di Grid Ini</div>
+              <div class="lc-bars" id="sLcBars"></div>
+            </div>
+
+            <div class="tile-white" style="margin-top:10px;background:#f5fbf6;">
+              <div style="font-size:11px;font-weight:800;color:var(--pandan);">Ringkasan Singkat</div>
+              <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;" id="sSummary">—</div>
+              <div id="sPesBox" style="margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--pandan);font-weight:700;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <button class="cta-btn" type="button" onclick="switchCol(2)">
+              Lihat Faktor Penyebab Wilayah Ini →
+            </button>
+            <button class="cta-ghost" id="btnJumpPes" type="button" onclick="openNearestOrGridPes()">
+              Buka Rekomendasi Pesantren Terdekat →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rata-rata per Provinsi -->
+      <div class="tile">
+        <div class="tile-hdr">
+          <h3><span class="kd"></span> Rata-rata Metana per Provinsi</h3>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span class="tile-chip" id="provSelChip">—</span>
+            <select class="ctrl-sel" id="provSort" aria-label="Urutkan provinsi" onchange="renderProvTable()">
+              <option value="desc">Urut: Tertinggi</option>
+              <option value="asc">Urut: Terendah</option>
+              <option value="name">Urut: Nama A–Z</option>
+              <option value="pes">Urut: Pesantren Terbanyak</option>
+            </select>
+            <div class="mini-sw">
+              <button class="active" id="pvBoth" type="button" onclick="setProvView('both')">Peta + Tabel</button>
+              <button id="pvMap" type="button" onclick="setProvView('map')">Peta Saja</button>
+              <button id="pvTbl" type="button" onclick="setProvView('tbl')">Tabel Saja</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-c1-prov">
+          <div id="provMapWrap" class="map-box">
+            <div id="provMap" class="lmap-prov" aria-label="Peta rata-rata metana per provinsi"></div>
+          </div>
+
+          <div id="provTblWrap" class="tbl-round">
+            <div class="tbl-scroll">
+              <table class="btbl">
+                <thead>
+                  <tr>
+                    <th>Provinsi</th>
+                    <th>Rata-rata CH₄</th>
+                    <th>Level</th>
+                    <th>Pesantren</th>
+                    <th>Perbandingan</th>
+                  </tr>
+                </thead>
+                <tbody id="pTb"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="cap-row">
+          <span>Klik provinsi pada peta atau tabel untuk menyorotnya dan melihat ringkasan.</span>
+          <span id="provActionWrap"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       KOLOM 2 (FULL): FAKTOR PENYEBAB METANA PER GRID
+       ======================================================================= -->
+  <section class="view-shell hidden" id="viewCol2" role="tabpanel" aria-labelledby="navCol2">
+    <div class="view-head">
+      <div class="vh-left">
+        <div class="vh-medal"><span>2</span></div>
+        <div>
+          <h2>Faktor Penyebab Metana di Wilayah Ini</h2>
+          <p>Urutan dari atas ke bawah menunjukkan faktor yang paling kuat pengaruhnya. Hijau berarti membantu menurunkan, merah berarti ikut menaikkan.</p>
+        </div>
+      </div>
+      <div class="pill-switch" role="tablist" aria-label="Pilih asal pengaruh">
+        <button class="active" id="bSelf" type="button" onclick="setScope('self')">
+          Daerah Sendiri<span class="sub-k">Di dalam grid 5×5 km ini</span>
+        </button>
+        <button id="bLag" type="button" onclick="setScope('lag')">
+          Wilayah Tetangga<span class="sub-k">8 area di sekelilingnya</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="view-body">
+      <!-- Bar Wilayah Aktif -->
+      <div class="tile" style="padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:9px;">
+          <span style="font-weight:800;color:var(--pandan);font-size:13px;">Wilayah Aktif:</span>
+          <span class="tile-chip janur" id="c2Tag" style="font-size:12px;">—</span>
+          <span class="mono" id="c2Coord" style="font-size:11px;color:var(--ink-muted);">—</span>
+        </div>
+        <button class="cta-ghost" type="button" onclick="switchCol(1)">← Pilih Wilayah Lain di Peta</button>
+      </div>
+
+      <div class="row-c2-main">
+        <!-- Kiri: Peringkat & Arah Pengaruh -->
+        <div class="tile">
+          <div class="tile-hdr">
+            <h3 id="shTitle"><span class="kd"></span> Faktor Pengaruh — Daerah Sendiri</h3>
+            <span class="tile-chip">#1 = Pengaruh Paling Kuat</span>
+          </div>
+
+          <div class="banner pos" id="hlBan">
+            <div class="b-ket"><span id="hlCh">!</span></div>
+            <div>
+              <div id="hlTop" style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;"></div>
+              <div id="hlTtl" style="font-family:var(--font-head);font-size:16px;font-weight:800;color:var(--ink);margin-top:1px;"></div>
+              <div id="hlSub" style="font-size:12px;color:var(--ink-soft);margin-top:2px;"></div>
+            </div>
+          </div>
+
+          <div class="factor-hdr">
+            <span>Peringkat &amp; Kekuatan</span>
+            <span style="display:flex;justify-content:space-between;">
+              <span style="color:var(--neg);">← (−) Menurunkan</span>
+              <span>Netral</span>
+              <span style="color:var(--pos);">Menaikkan (+) →</span>
+            </span>
+            <span style="text-align:right;">Arah &amp; Dampak</span>
+          </div>
+
+          <div id="lolliWrap"></div>
+
+          <div class="cap-row" style="margin-top:12px;padding-top:9px;border-top:1px dashed var(--border);">
+            <span>Angka dampak diukur relatif terhadap rata-rata kadar metana nasional (<strong id="c2NatMean">—</strong>).</span>
+          </div>
+        </div>
+
+        <!-- Kanan: Perbandingan & Peta 8 Tetangga -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="tile">
+            <div class="tile-hdr">
+              <h3><span class="kd"></span> Mana yang Lebih Berpengaruh?</h3>
+              <span class="tile-chip janur" id="shDom">—</span>
+            </div>
+            <div class="share-bar">
+              <div class="s1" id="shBar1" style="width:50%;"></div>
+              <div class="s2" id="shBar2" style="width:50%;"></div>
+            </div>
+            <div class="share-2">
+              <div class="sh-b" id="sbSelf">
+                <div style="font-size:11px;color:var(--ink-muted);font-weight:700;">Daerah Sendiri</div>
+                <div style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--pandan);" id="sbSelfVal">—</div>
+              </div>
+              <div class="sh-b" id="sbLag">
+                <div style="font-size:11px;color:var(--ink-muted);font-weight:700;">Wilayah Tetangga</div>
+                <div style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--pandan);" id="sbLagVal">—</div>
+              </div>
+            </div>
+            <p style="font-size:11.5px;color:var(--ink-soft);margin-top:8px;" id="shDomNote">—</p>
+          </div>
+
+          <div class="tile">
+            <div class="tile-hdr" style="margin-bottom:4px;">
+              <h3 id="qTitle"><span class="kd"></span> Posisi Grid &amp; 8 Tetangganya</h3>
+            </div>
+            <p style="font-size:11.5px;color:var(--ink-muted);" id="qDesc">Klik salah satu kotak tetangga untuk berpindah dan melihat faktor penyebabnya.</p>
+            <div class="nbr3x3" id="qDiagram"></div>
+          </div>
+
+          <button class="cta-ghost" id="btnFlipScope" type="button" style="width:100%;" onclick="flipScope()">
+            Beralih ke Pengaruh Wilayah Tetangga ⇄
+          </button>
+
+          <button class="cta-btn" type="button" onclick="openNearestOrGridPes()">
+            Lihat Rekomendasi Pesantren →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       KOLOM 3 (FULL): REKOMENDASI AKSI PESANTREN
+       ======================================================================= -->
+  <section class="view-shell hidden" id="viewCol3" role="tabpanel" aria-labelledby="navCol3">
+    <div class="view-head">
+      <div class="vh-left">
+        <div class="vh-medal"><span>3</span></div>
+        <div>
+          <h2>Rekomendasi Aksi Hijau Pesantren</h2>
+          <p>Pilih pesantren untuk melihat posisi grid-nya di peta, fokus aksi di area sendiri maupun wilayah tetangga, serta penanda area prioritas.</p>
+        </div>
+      </div>
+      <button class="cta-ghost" type="button" onclick="switchCol(2)">← Lihat Faktor Penyebab Area Ini</button>
+    </div>
+
+    <div class="view-body">
+      <div class="row-c3-main">
+        <!-- Sidebar Daftar Pesantren -->
+        <div class="tile">
+          <div class="tile-hdr">
+            <h3><span class="kd"></span> Daftar Pesantren</h3>
+            <span class="tile-chip" id="pCountChip">—</span>
+          </div>
+          <input class="srch" id="srch" type="text" placeholder="Cari nama pesantren atau wilayah..." oninput="resetAndRenderPesList()" />
+          <select class="ctrl-sel" id="pesProvFilter" aria-label="Saring provinsi" style="width:100%;margin-top:8px;padding:7px 12px;" onchange="resetAndRenderPesList()">
+            <option value="">Semua Provinsi</option>
+          </select>
+          <div class="f-pills">
+            <button class="fp-btn active" id="fpAll" type="button" onclick="setPesFilter('all')">Semua</button>
+            <button class="fp-btn" id="fpCrit" type="button" onclick="setPesFilter('crit')">Darurat (9–10)</button>
+            <button class="fp-btn" id="fpHigh" type="button" onclick="setPesFilter('high')">Tinggi (7–8)</button>
+            <button class="fp-btn" id="fpMid" type="button" onclick="setPesFilter('mid')">Sedang–Rendah</button>
+          </div>
+          <div class="plist-scroll">
+            <div class="plist-v" id="pGrid"></div>
+            <button class="cta-ghost hidden" id="btnMorePes" type="button" style="width:100%;margin-top:9px;" onclick="showMorePes()">Tampilkan lebih banyak</button>
+          </div>
+        </div>
+
+        <!-- Detail Pesantren -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="pes-hero-bar">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex-shrink:0;">
+                <g transform="translate(18,18) rotate(45)">
+                  <rect x="-10" y="-10" width="20" height="20" rx="3" fill="#175737" stroke="#e5f3a8" stroke-width="2"/>
+                  <rect x="-3.5" y="-3.5" width="7" height="7" fill="#e5f3a8"/>
+                  <path d="M-3.5 -10 V10 M3.5 -10 V10 M-10 -3.5 H10 M-10 3.5 H10" stroke="#0f3c25" stroke-width="1"/>
+                </g>
+              </svg>
+              <div style="min-width:0;">
+                <div style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--pandan);line-height:1.2;" id="phName">—</div>
+                <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;" id="phLoc">—</div>
+                <div class="mono" style="font-size:11px;color:var(--ink-muted);margin-top:2px;" id="phCoord">—</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+              <span class="tile-chip" id="phCh4">—</span>
+              <span class="lv-badge" id="phLv">—</span>
+              <a class="cta-ghost cta-sm" id="phGmaps" href="#" target="_blank" rel="noopener noreferrer">Buka Google Maps ↗</a>
+            </div>
+          </div>
+
+          <div class="row-c3-mid">
+            <div class="tile" style="display:flex;flex-direction:column;">
+              <div class="tile-hdr">
+                <h3><span class="kd"></span> Peta Lokasi Grid &amp; Tetangga</h3>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <select class="ctrl-sel" id="bmPes" aria-label="Pilih peta dasar pesantren" onchange="setBasemap('pes', this.value)">
+                    <option value="light">Peta Terang</option>
+                    <option value="sat">Citra Satelit</option>
+                    <option value="osm">Peta Jalan</option>
+                    <option value="plain">Polos</option>
+                  </select>
+                  <button class="cta-ghost cta-sm" type="button" onclick="resetPesMap()">Pusatkan</button>
+                </div>
+              </div>
+              <div class="map-box" style="flex:1;">
+                <div id="pesMap" class="lmap-pes" aria-label="Peta zoom grid pesantren dan 8 tetangganya"></div>
+              </div>
+              <div id="zNote" class="tile-white" style="margin-top:9px;padding:7px 11px;font-size:11.5px;color:var(--ink-soft);"></div>
+            </div>
+
+            <div class="tile" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div class="tile-hdr">
+                  <h3><span class="kd"></span> Penanda Area Prioritas</h3>
+                </div>
+                <div id="bcoWrap"></div>
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:var(--ink-muted);margin-top:12px;">Aksi lain pada lokasi ini:</div>
+                <div class="inactive-co" id="inactiveCo"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-c3-bot">
+            <div class="act-card">
+              <h4>
+                <span>1. Fokus Aksi di Area Pesantren (Grid Sendiri)</span>
+                <span class="tile-chip janur" id="aSId">—</span>
+              </h4>
+              <p style="font-size:12.5px;color:var(--ink-soft);" id="aSTxt"></p>
+              <ul class="act-list" id="aSList"></ul>
+            </div>
+
+            <div class="act-card">
+              <h4>
+                <span>2. Fokus Aksi di Wilayah Tetangga Target</span>
+                <span class="tile-chip" id="aLDir">—</span>
+              </h4>
+              <p style="font-size:12.5px;color:var(--ink-soft);" id="aLTxt"></p>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+                <span class="tgt-pill hidden" id="aTgt"></span>
+                <button class="cta-ghost cta-sm hidden" id="btnZoomTgt" type="button" onclick="zoomToTargetNbr()">Arahkan Peta</button>
+              </div>
+              <ul class="act-list" id="aLList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align:center;font-size:11px;color:var(--ink-muted);padding-top:4px;">
+    <strong>Dashboard Pemantauan Metana (CH₄) &amp; Aksi Hijau Pesantren</strong> · Indonesia (<span id="footPeriod">Januari 2025 – Juni 2026</span>)
+  </footer>
+</div>
+
+<div id="toast" class="toast hidden">Koordinat disalin</div>
+
+<!--LEAFLET_JS-->
+<script src="data/meta.js"></script>
+<script src="data/provinsi.js"></script>
+<script src="data/pesantren.js"></script>
+<script src="data/grids.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const C10 = ["#1a804d","#37a15d","#6cc072","#a8db84","#e2f09c","#fae080","#f8b959","#f18244","#d74632","#8e1a1a"];
+  const BLANK_TILE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  const DIRS = [
+    ["BL", -1, -1, "Barat Laut"], ["U", -1, 0, "Utara"], ["TL", -1, 1, "Timur Laut"],
+    ["B",   0, -1, "Barat"],      ["C",  0, 0, "Pusat"], ["T",   0, 1, "Timur"],
+    ["BD",  1, -1, "Barat Daya"], ["S",  1, 0, "Selatan"], ["Tg", 1, 1, "Tenggara"]
+  ];
+  const KOM_NAME = ["Sawah", "Hutan", "Mangrove"];
+
+  function showFatal(msg) {
+    const el = document.getElementById("loadError");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  if (!window.__SANTRI_META__ || !window.__SANTRI_PROV__ || !window.__SANTRI_PES__ || !window.__SANTRI_GRIDS_B64__) {
+    showFatal("Data dashboard belum lengkap. Pastikan seluruh isi file ZIP sudah diekstrak ke satu folder sebelum membuka index.html.");
+    return;
+  }
+  if (typeof window.L === "undefined") {
+    showFatal("Komponen peta tidak dapat dimuat. Pastikan folder assets ikut diekstrak bersama index.html atau hubungkan ke internet.");
+    return;
+  }
+
+  const META = window.__SANTRI_META__;
+  const PROV_DATA = window.__SANTRI_PROV__;
+  const PES = window.__SANTRI_PES__;
+  const N = META.nGrids;
+  const NROWS = META.nrows;
+  const NCOLS = META.ncols;
+
+  // ---- Decode packed Little-Endian grid binary ----
+  const bstr = atob(window.__SANTRI_GRIDS_B64__);
+  const bytes = new Uint8Array(bstr.length);
+  for (let i = 0; i < bstr.length; i++) bytes[i] = bstr.charCodeAt(i);
+  window.__SANTRI_GRIDS_B64__ = "";
+
+  const BYTES_PER_GRID = 35;
+  if (bytes.length !== N * BYTES_PER_GRID) {
+    showFatal("Ukuran data grid tidak sesuai. Silakan buat ulang paket ZIP dashboard.");
+    return;
+  }
+
+  const isLE = (new Uint16Array(new Uint8Array([1, 0]).buffer)[0] === 1);
+  const dv = new DataView(bytes.buffer);
+  function readU32(off) {
+    if (isLE) return new Uint32Array(bytes.buffer, off, N);
+    const out = new Uint32Array(N);
+    for (let i = 0; i < N; i++) out[i] = dv.getUint32(off + i * 4, true);
+    return out;
+  }
+  function readU16(off) {
+    if (isLE) return new Uint16Array(bytes.buffer, off, N);
+    const out = new Uint16Array(N);
+    for (let i = 0; i < N; i++) out[i] = dv.getUint16(off + i * 2, true);
+    return out;
+  }
+  function readI16(off) {
+    if (isLE) return new Int16Array(bytes.buffer, off, N);
+    const out = new Int16Array(N);
+    for (let i = 0; i < N; i++) out[i] = dv.getInt16(off + i * 2, true);
+    return out;
+  }
+
+  const G_RC  = readU32(0);
+  const G_CH4 = readU16(4 * N);
+  const G_PCT = readU16(6 * N);
+  const G_REG = readU16(8 * N);
+  const G_LC  = [readU16(10 * N), readU16(12 * N), readU16(14 * N), readU16(16 * N), readU16(18 * N), readU16(20 * N)];
+  const G_SH  = [readI16(22 * N), readI16(24 * N), readI16(26 * N), readI16(28 * N), readI16(30 * N), readI16(32 * N)];
+  const G_LV  = new Uint8Array(bytes.buffer, 34 * N, N);
+
+  const LOOKUP = new Int32Array(NROWS * NCOLS);
+  LOOKUP.fill(-1);
+  for (let i = 0; i < N; i++) LOOKUP[G_RC[i]] = i;
+
+  // Map grid index -> pesantren indices
+  const GRID_PES = new Map();
+  for (let i = 0; i < PES.length; i++) {
+    const gi = PES[i].g;
+    if (gi >= 0 && gi < N) {
+      let arr = GRID_PES.get(gi);
+      if (!arr) { arr = []; GRID_PES.set(gi, arr); }
+      arr.push(i);
+    }
+  }
+
+  // ---- Color LUTs (packed ABGR Uint32 for ImageData) ----
+  function hexToRgb(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function packRgba(r, g, b, a) {
+    if (isLE) return ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+    return ((r & 255) << 24) | ((g & 255) << 16) | ((b & 255) << 8) | (a & 255);
+  }
+  const RAW_STOPS = [[26,128,77],[108,192,114],[245,226,126],[241,130,68],[142,26,26]];
+  const RAW_RGB = new Array(256);
+  const RAW_HEX = new Array(256);
+  for (let i = 0; i < 256; i++) {
+    const x = (i / 255) * (RAW_STOPS.length - 1);
+    const k = Math.min(RAW_STOPS.length - 2, Math.floor(x));
+    const f = x - k;
+    const rgb = RAW_STOPS[k].map((v, j) => Math.round(v + (RAW_STOPS[k + 1][j] - v) * f));
+    RAW_RGB[i] = rgb;
+    RAW_HEX[i] = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+  }
+  const C10_RGB = C10.map(hexToRgb);
+
+  function rawIndex(ch4) {
+    const lo = META.ch4P2, hi = META.ch4P98;
+    const t = hi > lo ? (ch4 - lo) / (hi - lo) : 0.5;
+    return Math.max(0, Math.min(255, Math.round(t * 255)));
+  }
+
+  // ---- Grid value helpers ----
+  function gRow(gi) { return Math.floor(G_RC[gi] / NCOLS); }
+  function gCol(gi) { return G_RC[gi] % NCOLS; }
+  function gId(gi) { return `IDN_R${String(gRow(gi)).padStart(4, "0")}_C${String(gCol(gi)).padStart(4, "0")}`; }
+  function gCh4(gi) { return META.ch4Offset + G_CH4[gi] / META.ch4Scale; }
+  function gPct(gi) { return G_PCT[gi] / META.pctScale; }
+  function gLv(gi) { return G_LV[gi]; }
+  function gLc(gi, idx) { return G_LC[idx][gi] / 10.0; }
+  function gSh(gi, idx) { return G_SH[idx][gi] / META.shapScale; }
+  function gReg(gi) { return META.regions[G_REG[gi]] || ["Wilayah Indonesia", ""]; }
+  function gRegionLabel(gi) {
+    const [kab, prov] = gReg(gi);
+    return prov ? `${kab}, ${prov}` : kab;
+  }
+  function gBounds(gi) {
+    const r = gRow(gi), c = gCol(gi);
+    return [[META.latEdges[r + 1], META.lonEdges[c]], [META.latEdges[r], META.lonEdges[c + 1]]];
+  }
+  function gCenter(gi) {
+    const r = gRow(gi), c = gCol(gi);
+    return [(META.latEdges[r] + META.latEdges[r + 1]) / 2, (META.lonEdges[c] + META.lonEdges[c + 1]) / 2];
+  }
+
+  function findGridAtLatLon(lat, lon) {
+    const lons = META.lonEdges, lats = META.latEdges;
+    if (lon < lons[0] || lon > lons[NCOLS] || lat > lats[0] || lat < lats[NROWS]) return -1;
+    let lo = 0, hi = NCOLS - 1, c = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (lon < lons[mid]) hi = mid - 1;
+      else if (lon > lons[mid + 1]) lo = mid + 1;
+      else { c = mid; break; }
+    }
+    if (c < 0) return -1;
+    lo = 0; hi = NROWS - 1;
+    let r = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (lat > lats[mid]) hi = mid - 1;
+      else if (lat < lats[mid + 1]) lo = mid + 1;
+      else { r = mid; break; }
+    }
+    if (r < 0) return -1;
+    return LOOKUP[r * NCOLS + c];
+  }
+
+  function fmt(num, dec) {
+    const fixed = Number(num).toFixed(dec);
+    const parts = fixed.split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return dec > 0 ? `${parts[0]},${parts[1]}` : parts[0];
+  }
+  function fmtSigned(num, dec) {
+    const s = fmt(Math.abs(num), dec);
+    if (num > 0.004) return `+${s}`;
+    if (num < -0.004) return `−${s}`;
+    return s;
+  }
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function lvFg(lv) { return (lv <= 2 || lv >= 8) ? "#ffffff" : "#153123"; }
+  function lvKat(lv) {
+    if (lv <= 2) return "Rendah";
+    if (lv <= 4) return "Rendah–Sedang";
+    if (lv <= 6) return "Sedang";
+    if (lv <= 8) return "Tinggi";
+    if (lv === 9) return "Sangat Tinggi";
+    return "Darurat";
+  }
+  function lvPlain(lv) {
+    if (lv === 1) return "Masuk 10% wilayah terendah di Indonesia.";
+    if (lv === 2) return "Termasuk 20% wilayah terendah di Indonesia.";
+    if (lv <= 4) return "Berada di bawah rata-rata nasional.";
+    if (lv <= 6) return "Berada di sekitar rata-rata nasional.";
+    if (lv <= 8) return "Berada di atas rata-rata nasional; perlu perhatian.";
+    if (lv === 9) return "Termasuk 20% wilayah tertinggi di Indonesia.";
+    return "Masuk 10% wilayah tertinggi di Indonesia (prioritas utama).";
+  }
+  function strengthWord(absVal, maxAbs) {
+    const r = maxAbs > 0 ? absVal / maxAbs : 0;
+    if (r >= 0.72) return "Sangat kuat";
+    if (r >= 0.42) return "Kuat";
+    if (r >= 0.2) return "Sedang";
+    return "Kecil";
+  }
+
+  // ---- Plain-language interpretation helpers ----
+  function explainFactor(kIdx, isLag, val, pct) {
+    const where = isLag ? "di wilayah tetangga" : "di area ini";
+    const pctTxt = `${fmt(pct, 1)}%`;
+    const isPos = val >= 0;
+    if (kIdx === 0) { // Sawah
+      if (isPos) {
+        if (pct < 0.05) return `Pola lahan sawah (tercatat ${pctTxt}) ${where} berkaitan dengan metana lebih tinggi. Bila terdapat petak sawah kecil di lapangan, terapkan pengairan hemat air (AWD).`;
+        if (pct < 1) return `Terdapat sedikit sawah (${pctTxt}) ${where} yang masih berkaitan dengan naiknya metana. Bila ada petak sawah aktif, terapkan pengairan hemat air (AWD).`;
+        return `Lahan sawah (${pctTxt}) ${where} ikut mendorong naiknya metana. Pengairan berselang basah-kering (AWD) dan pengomposan jerami sangat dianjurkan.`;
+      }
+      return `Kondisi sawah (${pctTxt}) ${where} tidak memicu kenaikan metana. Tetap pertahankan cara bertani yang ramah lingkungan.`;
+    }
+    if (kIdx === 1) { // Hutan
+      if (isPos) {
+        if (pct < 1) return `Minimnya tutupan hutan (${pctTxt}) ${where} membuat kadar metana cenderung lebih tinggi dari rata-rata. Perbanyak penanaman pohon/penghijauan di lahan yang tersedia.`;
+        return `Kondisi hutan (${pctTxt}) ${where} berkaitan dengan metana yang lebih tinggi (misalnya tutupan menipis atau lahan basah/gambut). Jaga kelestariannya dan lakukan penghijauan.`;
+      }
+      if (pct < 1) return `Pola lahan ${where} ikut membantu menjaga metana lebih rendah. Menambah pohon tetap bermanfaat untuk jangka panjang.`;
+      return `Keberadaan hutan (${pctTxt}) ${where} membantu menahan dan menurunkan metana. Pertahankan serta perluas penanaman pohon (reboisasi).`;
+    }
+    // Mangrove
+    if (isPos) {
+      if (pct < 1) return `Tidak adanya sabuk mangrove (${pctTxt}) ${where} membuat metana cenderung lebih tinggi dari rata-rata. Jika dekat pantai, dorong penanaman mangrove; jika jauh dari pantai, fokus pada pohon darat.`;
+      return `Area mangrove (${pctTxt}) ${where} berkaitan dengan metana lebih tinggi (alami di lahan basah atau area terganggu). Rawat sabuk pesisir dan cegah alih fungsi lahan.`;
+    }
+    if (pct < 1) return `Pengaruh pesisir ${where} ikut menjaga metana lebih rendah dari rata-rata.`;
+    return `Tutupan mangrove (${pctTxt}) ${where} berperan menurunkan metana. Fokus pada perawatan dan rehabilitasi mangrove.`;
+  }
+
+  function analyzeGrid(gi) {
+    const items = [];
+    for (let k = 0; k < 3; k++) {
+      items.push({ k, isLag: false, name: KOM_NAME[k], val: gSh(gi, k), abs: Math.abs(gSh(gi, k)), pct: gLc(gi, k) });
+      items.push({ k, isLag: true,  name: `${KOM_NAME[k]} di Sekitar`, val: gSh(gi, k + 3), abs: Math.abs(gSh(gi, k + 3)), pct: gLc(gi, k + 3) });
+    }
+    const selfItems = items.filter(x => !x.isLag).sort((a, b) => b.abs - a.abs);
+    const lagItems  = items.filter(x => x.isLag).sort((a, b) => b.abs - a.abs);
+    const allSorted = items.slice().sort((a, b) => b.abs - a.abs);
+    const selfSum = selfItems.reduce((s, x) => s + x.abs, 0);
+    const lagSum  = lagItems.reduce((s, x) => s + x.abs, 0);
+    const totSum  = selfSum + lagSum || 1;
+    const maxAbs  = allSorted[0].abs || 1;
+
+    // 8 neighbors
+    const r0 = gRow(gi), c0 = gCol(gi);
+    const nbrs = [];
+    for (const [code, dr, dc, dname] of DIRS) {
+      if (code === "C") continue;
+      const nr = r0 + dr, nc = c0 + dc;
+      if (nr < 0 || nr >= NROWS || nc < 0 || nc >= NCOLS) continue;
+      const ngi = LOOKUP[nr * NCOLS + nc];
+      if (ngi >= 0) nbrs.push({ gi: ngi, code, dname, dr, dc });
+    }
+    function bestNbrFor(k) {
+      let best = null;
+      for (const nb of nbrs) {
+        const v = gLc(nb.gi, k);
+        if (v > 0 && (!best || v > best.pct)) best = Object.assign({}, nb, { pct: v });
+      }
+      return best;
+    }
+
+    const topAll = allSorted[0];
+    const awdSelf = gSh(gi, 0) > 0;
+    const awdLag  = gSh(gi, 3) > 0;
+    return {
+      selfItems, lagItems, allSorted, topAll, maxAbs,
+      selfShare: Math.round((selfSum / totSum) * 100),
+      lagShare: 100 - Math.round((selfSum / totSum) * 100),
+      nbrs, bestNbrFor, awdSelf, awdLag
+    };
+  }
+
+  function buildPesAction(pesIdx) {
+    const p = PES[pesIdx];
+    const gi = p.g;
+    const an = analyzeGrid(gi);
+    const sawSelf = gLc(gi, 0), hutSelf = gLc(gi, 1), mangSelf = gLc(gi, 2);
+
+    // Determine target neighbor (prefer top lag/all commodity with >0%, else highest sawah if AWD lag, else any non-zero, else nearest highest-level neighbor)
+    let tgtKom = an.topAll.k;
+    let tgt = an.bestNbrFor(tgtKom);
+    let tgtFallbackNote = "";
+    if (!tgt && an.awdLag) {
+      tgt = an.bestNbrFor(0);
+      if (tgt) { tgtKom = 0; tgtFallbackNote = `Seluruh tetangga memiliki tutupan ${KOM_NAME[an.topAll.k].toLowerCase()} 0%, sehingga koordinasi diarahkan ke tetangga bersawah terluas.`; }
+    }
+    if (!tgt) {
+      for (const k of [an.lagItems[0].k, 1, 2, 0]) {
+        const cand = an.bestNbrFor(k);
+        if (cand) { tgt = cand; tgtKom = k; break; }
+      }
+    }
+    if (!tgt && an.nbrs.length) {
+      tgt = Object.assign({}, an.nbrs[0], { pct: gLc(an.nbrs[0].gi, tgtKom) });
+      tgtFallbackNote = "Tutupan sawah, hutan, dan mangrove di sekitar sangat minim; koordinasi penghijauan dapat dimulai dari tetangga terdekat.";
+    }
+
+    // Callouts (always check AWD when sawah positive)
+    const callouts = [];
+    if (an.awdSelf || an.awdLag) {
+      const where = an.awdSelf && an.awdLag ? "area pesantren maupun wilayah tetangga" : (an.awdSelf ? "area pesantren" : "wilayah tetangga");
+      callouts.push({
+        k: "awd", ico: "💧", tag: "Prioritas Sawah · AWD",
+        ttl: "Pengairan Sawah Hemat Air (AWD)",
+        txt: `Sawah di ${where} ikut menaikkan metana. Teknik AWD (mengairi dan mengeringkan sawah secara bergantian) membantu menurunkan metana sekaligus menghemat air.`
+      });
+    }
+    const topIsHut = (an.topAll.k === 1 || an.selfItems[0].k === 1 || an.lagItems[0].k === 1);
+    const hutNeg = (gSh(gi, 1) < 0 || gSh(gi, 4) < 0);
+    if (topIsHut || (hutNeg && (hutSelf >= 5 || gLc(gi, 4) >= 5))) {
+      callouts.push({
+        k: "rebo", ico: "🌳", tag: "Prioritas Hijau · Reboisasi",
+        ttl: "Reboisasi & Penanaman Pohon",
+        txt: (hutSelf < 1 && gLc(gi, 4) < 1)
+          ? "Tutupan pohon di sekitar sangat minim sehingga metana lebih tinggi. Ajak santri menanam pohon peneduh/produktif di lahan kosong."
+          : "Pohon dan hutan berperan penting menahan metana. Jaga tegakan yang ada dan perluas penanaman pohon bersama warga."
+      });
+    }
+    const topIsMang = (an.topAll.k === 2 || an.selfItems[0].k === 2 || an.lagItems[0].k === 2);
+    const hasMang = (mangSelf >= 1 || gLc(gi, 5) >= 1);
+    if (hasMang || (topIsMang && gSh(gi, 2) < 0)) {
+      callouts.push({
+        k: "mang", ico: "🌿", tag: "Prioritas Pesisir · Mangrove",
+        ttl: "Perawatan & Rehabilitasi Mangrove",
+        txt: "Sabuk mangrove di sekitar membantu menjaga keseimbangan pesisir dan menekan metana. Fokus pada pembibitan, tanam sulam, dan menjaga kawasan pantai."
+      });
+    }
+    if (!callouts.length) {
+      callouts.push({
+        k: "rebo", ico: "🌳", tag: "Aksi Hijau Utama",
+        ttl: "Penghijauan & Edukasi Lingkungan",
+        txt: "Pertahankan lingkungan hijau di sekitar pesantren melalui penanaman pohon dan pengelolaan sampah organik."
+      });
+    }
+
+    // Self steps
+    const sSteps = [];
+    if (an.awdSelf) {
+      sSteps.push(sawSelf >= 1
+        ? `Dampingi petani sekitar (${fmt(sawSelf, 1)}% sawah) menerapkan pengairan berselang basah-kering (AWD).`
+        : "Bila masih ada petak sawah aktif di dekat pesantren, terapkan pengairan berselang (AWD).");
+      sSteps.push("Olah jerami padi menjadi kompos atau pakan ternak agar tidak membusuk tergenang.");
+    }
+    if (hutSelf >= 1) {
+      sSteps.push(`Jaga tutupan pohon/hutan yang sudah ada (${fmt(hutSelf, 1)}%) dan tambah penanaman di lahan terbuka.`);
+    } else {
+      sSteps.push("Mulai kebun bibit santri dan tanam pohon berkanopi di halaman atau lahan kosong sekitar pesantren.");
+    }
+    if (mangSelf >= 1) {
+      sSteps.push(`Rawat area mangrove setempat (${fmt(mangSelf, 1)}%) dan cegah alih fungsi lahan pesisir.`);
+    }
+    const sTop = an.selfItems[0];
+    const sIntro = `Di area pesantren (${gRegionLabel(gi)}), faktor yang paling menonjol adalah ${sTop.name.toLowerCase()} (${sTop.val >= 0 ? "ikut menaikkan" : "membantu menurunkan"} metana). Tutupan lahan saat ini: sawah ${fmt(sawSelf, 1)}%, hutan ${fmt(hutSelf, 1)}%, mangrove ${fmt(mangSelf, 1)}%.`;
+
+    // Neighbor steps
+    const lSteps = [];
+    let lIntro = "";
+    let tgtBadge = { k: "rebo", text: "REBOISASI" };
+    if (tgt) {
+      const tName = gRegionLabel(tgt.gi);
+      const tKomLbl = KOM_NAME[tgtKom].toLowerCase();
+      lIntro = `Fokus wilayah tetangga diarahkan ke sebelah ${tgt.dname} (${tName})${tgt.pct > 0 ? ` karena memiliki tutupan ${tKomLbl} terbesar (${fmt(tgt.pct, 1)}%)` : ""}. ${tgtFallbackNote}`;
+      if (tgtKom === 0) {
+        tgtBadge = { k: "awd", text: "AWD SAWAH" };
+        lSteps.push(`Bangun kerja sama dengan kelompok tani di ${tName} (${tgt.dname}) untuk menerapkan pengairan hemat air (AWD).`);
+        lSteps.push("Selaraskan jadwal pengairan sawah agar lahan tidak tergenang terus-menerus.");
+      } else if (tgtKom === 2) {
+        tgtBadge = { k: "mang", text: "MANGROVE" };
+        lSteps.push(`Arahkan kegiatan tanam & sulam mangrove bersama warga pesisir di ${tName} (${tgt.dname}).`);
+        lSteps.push("Libatkan santri dalam pembibitan mangrove dan edukasi menjaga sabuk pantai.");
+      } else {
+        tgtBadge = { k: "rebo", text: "REBOISASI" };
+        lSteps.push(tgt.pct > 0
+          ? `Dorong penjagaan dan pengayaan pohon/hutan bersama masyarakat di ${tName} (${tgt.dname}).`
+          : `Ajak desa/komunitas di ${tName} (${tgt.dname}) mengadakan penanaman pohon bersama.`);
+      }
+      if (an.awdLag && tgtKom !== 0) {
+        const bestSaw = an.bestNbrFor(0);
+        if (bestSaw) lSteps.push(`Tambahan: sawah di sebelah ${bestSaw.dname} (${gRegionLabel(bestSaw.gi)}, ${fmt(bestSaw.pct, 1)}%) juga disarankan memakai metode AWD.`);
+      }
+    } else {
+      lIntro = "Area ini dikelilingi perairan (tidak memiliki grid daratan tetangga langsung). Seluruh aksi difokuskan di area pesantren sendiri.";
+      lSteps.push("Koordinasikan penanaman pohon atau mangrove dengan pesisir pulau terdekat.");
+    }
+
+    const selfBadge = an.awdSelf && sawSelf >= 2
+      ? { k: "awd", text: "AWD SAWAH" }
+      : (mangSelf >= 2 ? { k: "mang", text: "MANGROVE" } : { k: "rebo", text: "REBOISASI" });
+
+    return { an, tgt, tgtKom, callouts, sIntro, sSteps, lIntro, lSteps, selfBadge, tgtBadge };
+  }
+
+  function palHex(k) {
+    if (k === "awd") return "#bf730e";
+    if (k === "mang") return "#0b7a92";
+    return "#0e7c56";
+  }
+
+  // ---- Basemap factory ----
+  function makeTileLayer(kind, onOffline) {
+    const opts = { maxZoom: 18, errorTileUrl: BLANK_TILE };
+    let tl = null;
+    if (kind === "light") {
+      tl = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", Object.assign({ subdomains: "abcd", attribution: "&copy; OpenStreetMap &copy; CARTO" }, opts));
+    } else if (kind === "osm") {
+      tl = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", Object.assign({ attribution: "&copy; OpenStreetMap" }, opts));
+    } else if (kind === "sat") {
+      tl = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", Object.assign({ attribution: "&copy; Esri" }, opts));
+    }
+    if (tl && onOffline) {
+      let errs = 0;
+      tl.on("tileerror", () => { errs++; if (errs === 3) onOffline(); });
+    }
+    return tl;
+  }
+
+  // ---- High-speed exact-projection Canvas Layer for 83,847 grids ----
+  const GridCanvasLayer = L.Layer.extend({
+    onAdd: function (map) {
+      this._map = map;
+      this._canvas = L.DomUtil.create("canvas", "leaflet-layer");
+      this._canvas.style.pointerEvents = "none";
+      const pane = map.getPane("gridPane") || map.getPanes().overlayPane;
+      pane.appendChild(this._canvas);
+      map.on("viewreset moveend zoomend resize", this._reset, this);
+      this._reset();
+    },
+    onRemove: function (map) {
+      L.DomUtil.remove(this._canvas);
+      map.off("viewreset moveend zoomend resize", this._reset, this);
+    },
+    redraw: function () { this._reset(); },
+    _reset: function () {
+      const map = this._map;
+      if (!map) return;
+      const size = map.getSize();
+      if (size.x <= 0 || size.y <= 0) return;
+      const topLeft = map.containerPointToLayerPoint([0, 0]);
+      L.DomUtil.setPosition(this._canvas, topLeft);
+      const w = size.x, h = size.y;
+      if (this._canvas.width !== w || this._canvas.height !== h) {
+        this._canvas.width = w;
+        this._canvas.height = h;
+      }
+      const ctx = this._canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+
+      const bounds = map.getBounds();
+      const lons = META.lonEdges, lats = META.latEdges;
+      let cMin = 0, cMax = NCOLS - 1, rMin = 0, rMax = NROWS - 1;
+      const west = bounds.getWest(), east = bounds.getEast(), north = bounds.getNorth(), south = bounds.getSouth();
+      while (cMin < NCOLS && lons[cMin + 1] < west) cMin++;
+      while (cMax >= 0 && lons[cMax] > east) cMax--;
+      while (rMin < NROWS && lats[rMin + 1] > north) rMin++;
+      while (rMax >= 0 && lats[rMax] < south) rMax--;
+      if (cMin > cMax || rMin > rMax) return;
+
+      const pxX = new Int32Array(cMax - cMin + 2);
+      const refLat = (lats[rMin] + lats[rMax + 1]) / 2;
+      for (let c = cMin; c <= cMax + 1; c++) {
+        pxX[c - cMin] = Math.round(map.latLngToContainerPoint([refLat, lons[c]]).x);
+      }
+      const pxY = new Int32Array(rMax - rMin + 2);
+      const refLon = (lons[cMin] + lons[cMax + 1]) / 2;
+      for (let r = rMin; r <= rMax + 1; r++) {
+        pxY[r - rMin] = Math.round(map.latLngToContainerPoint([lats[r], refLon]).y);
+      }
+
+      const alpha = Math.round(st.opacity * 255);
+      const dimAlpha = Math.round(st.opacity * 45);
+      const isPct = st.mode === "pct";
+      const dec = st.dec;
+
+      const c10On = C10_RGB.map(([r, g, b]) => packRgba(r, g, b, alpha));
+      const c10Dim = C10_RGB.map(([r, g, b]) => packRgba(r, g, b, dimAlpha));
+      const rawOn = isPct ? null : RAW_RGB.map(([r, g, b]) => packRgba(r, g, b, alpha));
+
+      const img = ctx.createImageData(w, h);
+      const buf32 = new Uint32Array(img.data.buffer);
+      const spanC = cMax - cMin;
+
+      for (let r = rMin; r <= rMax; r++) {
+        let y0 = pxY[r - rMin];
+        let y1 = pxY[r - rMin + 1];
+        if (y1 <= y0) y1 = y0 + 1;
+        if (y1 <= 0 || y0 >= h) continue;
+        if (y0 < 0) y0 = 0;
+        if (y1 > h) y1 = h;
+        const rowOff = r * NCOLS;
+
+        for (let ci = 0; ci <= spanC; ci++) {
+          const gi = LOOKUP[rowOff + cMin + ci];
+          if (gi < 0) continue;
+          let x0 = pxX[ci];
+          let x1 = pxX[ci + 1];
+          if (x1 <= x0) x1 = x0 + 1;
+          if (x1 <= 0 || x0 >= w) continue;
+          if (x0 < 0) x0 = 0;
+          if (x1 > w) x1 = w;
+
+          let col32;
+          if (isPct) {
+            const lv = G_LV[gi] - 1;
+            col32 = (dec !== null && (lv + 1) !== dec) ? c10Dim[lv] : c10On[lv];
+          } else {
+            col32 = rawOn[rawIndex(gCh4(gi))];
+          }
+          for (let y = y0; y < y1; y++) {
+            const base = y * w;
+            for (let x = x0; x < x1; x++) buf32[base + x] = col32;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      // Draw crisp thin grid borders when zoomed in enough
+      const avgCw = (pxX[spanC + 1] - pxX[0]) / (spanC + 1);
+      if (avgCw >= 14) {
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = avgCw >= 40 ? 1 : 0.6;
+        ctx.beginPath();
+        for (let r = rMin; r <= rMax; r++) {
+          const y0 = pxY[r - rMin], y1 = pxY[r - rMin + 1];
+          if (y1 <= 0 || y0 >= h) continue;
+          const rowOff = r * NCOLS;
+          for (let ci = 0; ci <= spanC; ci++) {
+            if (LOOKUP[rowOff + cMin + ci] < 0) continue;
+            const x0 = pxX[ci], x1 = pxX[ci + 1];
+            if (x1 <= 0 || x0 >= w) continue;
+            ctx.rect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0);
+          }
+        }
+        ctx.stroke();
+      }
+
+      // Draw pesantren dots when toggled
+      if (st.showPesDots) {
+        const z = map.getZoom();
+        const rad = z >= 10 ? 4.5 : (z >= 7 ? 3.2 : 2.1);
+        ctx.fillStyle = "#144b2f";
+        ctx.strokeStyle = "#e5f3a8";
+        ctx.lineWidth = z >= 8 ? 1.4 : 0.9;
+        for (let i = 0; i < PES.length; i++) {
+          const p = PES[i];
+          if (p.la < south || p.la > north || p.lo < west || p.lo > east) continue;
+          const pt = map.latLngToContainerPoint([p.la, p.lo]);
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y - rad);
+          ctx.lineTo(pt.x + rad, pt.y);
+          ctx.lineTo(pt.x, pt.y + rad);
+          ctx.lineTo(pt.x - rad, pt.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    }
+  });
+
+  // ---- Application State ----
+  const st = {
+    col: 1,
+    mode: "pct",
+    dec: null,
+    scope: "self",
+    gi: META.defaultGi || 0,
+    pi: META.defaultPesIdx || 0,
+    provName: PROV_DATA.summary[0] ? PROV_DATA.summary[0].name : "",
+    pview: "both",
+    pfilter: "all",
+    pesLimit: 40,
+    opacity: 0.8,
+    showPesDots: true,
+    clickedLatLng: null,
+    curTargetGi: -1,
+    bmMain: "light",
+    bmPes: "light"
+  };
+
+  let mainMap, mainTile, mainOutline, gridLayer, mainSelRect, mainPopup;
+  let provMap, provGeoLayer;
+  let pesMap, pesTile, pesOutline, pesOverlay;
+  let provLayersByName = new Map();
+  let pesMapReady = false;
+  let provMapReady = false;
+
+  const IDN_BOUNDS = [[-11.3, 94.8], [6.3, 141.3]];
+
+  // Build searchable region list (provinces + kab/kota with representative bbox/center)
+  const SEARCH_ITEMS = [];
+  for (const pr of PROV_DATA.summary) {
+    SEARCH_ITEMS.push({ label: pr.name, sub: "Provinsi", kind: "prov", bbox: pr.bbox, name: pr.name });
+  }
+  const kabSum = new Map();
+  for (let i = 0; i < N; i++) {
+    const rid = G_REG[i];
+    let rec = kabSum.get(rid);
+    const [la, lo] = gCenter(i);
+    if (!rec) { rec = { n: 0, sLa: 0, sLo: 0, bestGi: i, bestCh4: G_CH4[i] }; kabSum.set(rid, rec); }
+    rec.n++; rec.sLa += la; rec.sLo += lo;
+    if (G_CH4[i] > rec.bestCh4) { rec.bestCh4 = G_CH4[i]; rec.bestGi = i; }
+  }
+  kabSum.forEach((rec, rid) => {
+    const [kab, prov] = META.regions[rid] || ["", ""];
+    if (!kab || !prov) return;
+    SEARCH_ITEMS.push({ label: kab, sub: prov, kind: "kab", lat: rec.sLa / rec.n, lon: rec.sLo / rec.n, gi: rec.bestGi });
+  });
+
+  // ---- Init Maps ----
+  function initMainMap() {
+    mainMap = L.map("mainMap", { zoomControl: true, preferCanvas: true, minZoom: 4, maxZoom: 16 });
+    const op = mainMap.createPane("outlinePane");
+    op.style.zIndex = "250";
+    op.style.pointerEvents = "none";
+    const gp = mainMap.createPane("gridPane");
+    gp.style.zIndex = "350";
+    gp.style.pointerEvents = "none";
+
+    mainTile = makeTileLayer("light", () => document.getElementById("mainOffline").classList.remove("hidden"));
+    mainTile.addTo(mainMap);
+    mainOutline = L.geoJSON(PROV_DATA.geojson, {
+      pane: "outlinePane",
+      interactive: false,
+      style: { color: "#2d6a49", weight: 1.0, opacity: 0.7, fillColor: "#f3f9f1", fillOpacity: 0.0 }
+    }).addTo(mainMap);
+    gridLayer = new GridCanvasLayer().addTo(mainMap);
+    mainSelRect = L.rectangle(gBounds(st.gi), { color: "#0b2e1c", weight: 3, fillColor: "#e5f3a8", fillOpacity: 0.2, interactive: false }).addTo(mainMap);
+    mainMap.fitBounds(IDN_BOUNDS, { padding: [10, 10] });
+
+    mainMap.on("mousemove", (e) => {
+      const la = e.latlng.lat, lo = e.latlng.lng;
+      document.getElementById("mCursorCoord").textContent = `${fmt(la, 4)}°, ${fmt(lo, 4)}°`;
+      const gi = findGridAtLatLon(la, lo);
+      if (gi >= 0) {
+        document.getElementById("mHover").textContent = `${gRegionLabel(gi)} · ${fmt(gCh4(gi), 1)} ppb · Level ${gLv(gi)}/10`;
+      } else {
+        document.getElementById("mHover").textContent = "Arahkan ke wilayah daratan Indonesia untuk melihat data.";
+      }
+    });
+
+    mainMap.on("click", (e) => {
+      const la = e.latlng.lat, lo = e.latlng.lng;
+      // Check if user clicked very close to a pesantren dot when zoomed in
+      let nearPes = -1;
+      if (st.showPesDots && mainMap.getZoom() >= 7) {
+        const clickPt = mainMap.latLngToContainerPoint(e.latlng);
+        let bestD = 11;
+        for (let i = 0; i < PES.length; i++) {
+          const p = PES[i];
+          if (Math.abs(p.la - la) > 0.35 || Math.abs(p.lo - lo) > 0.35) continue;
+          const pt = mainMap.latLngToContainerPoint([p.la, p.lo]);
+          const d = Math.hypot(pt.x - clickPt.x, pt.y - clickPt.y);
+          if (d < bestD) { bestD = d; nearPes = i; }
+        }
+      }
+      const gi = nearPes >= 0 ? PES[nearPes].g : findGridAtLatLon(la, lo);
+      if (gi < 0) {
+        L.popup().setLatLng(e.latlng).setContent(
+          `<div class="pop-title">Di Luar Wilayah Daratan</div>` +
+          `<div class="pop-coord">${fmt(la, 5)}°, ${fmt(lo, 5)}°</div>` +
+          `<div style="margin-top:4px;color:var(--ink-soft);">Silakan klik pada area daratan Indonesia yang berwarna.</div>`
+        ).openOn(mainMap);
+        return;
+      }
+      st.clickedLatLng = nearPes >= 0 ? [PES[nearPes].la, PES[nearPes].lo] : [la, lo];
+      selectGrid(gi, true, nearPes);
+    });
+  }
+
+  function initProvMap() {
+    if (provMapReady) return;
+    provMapReady = true;
+    provMap = L.map("provMap", { zoomControl: true, preferCanvas: true, minZoom: 4, maxZoom: 10, attributionControl: false });
+    const sumMap = new Map(PROV_DATA.summary.map(x => [x.name, x]));
+    provGeoLayer = L.geoJSON(PROV_DATA.geojson, {
+      style: (feat) => provStyle(feat.properties.name, sumMap),
+      onEachFeature: (feat, layer) => {
+        const name = feat.properties.name;
+        provLayersByName.set(name, layer);
+        const info = sumMap.get(name);
+        if (info) {
+          layer.bindTooltip(`<strong>${esc(name)}</strong><br/>Rata-rata: ${fmt(info.ch4Mean, 1)} ppb · Level ${info.lv}/10<br/>Pesantren: ${fmt(info.nPes, 0)}`, { sticky: true });
+        }
+        layer.on("click", () => window.pickProv(name, true));
+      }
+    }).addTo(provMap);
+    provMap.fitBounds(IDN_BOUNDS, { padding: [8, 8] });
+  }
+
+  function provStyle(name, sumMap) {
+    const info = sumMap ? sumMap.get(name) : PROV_DATA.summary.find(x => x.name === name);
+    const active = name === st.provName;
+    if (!info) return { color: "#fff", weight: 0.8, fillColor: "#cfe3d3", fillOpacity: 0.8 };
+    const fill = st.mode === "pct" ? C10[info.lv - 1] : RAW_HEX[rawIndex(info.ch4Mean)];
+    return {
+      color: active ? "#0a2c1a" : "#ffffff",
+      weight: active ? 2.6 : 0.9,
+      fillColor: fill,
+      fillOpacity: active ? 0.96 : 0.84
+    };
+  }
+
+  function initPesMap() {
+    if (pesMapReady) return;
+    pesMapReady = true;
+    pesMap = L.map("pesMap", { zoomControl: true, preferCanvas: true, minZoom: 5, maxZoom: 17 });
+    pesTile = makeTileLayer(st.bmPes);
+    if (pesTile) pesTile.addTo(pesMap);
+    pesOutline = L.geoJSON(PROV_DATA.geojson, {
+      interactive: false,
+      style: { color: "#2d6a49", weight: 0.9, opacity: 0.55, fillColor: "#f3f9f1", fillOpacity: 0.0 }
+    }).addTo(pesMap);
+    pesOverlay = L.layerGroup().addTo(pesMap);
+  }
+
+  // ---- Renderers ----
+  function updateHeroSync() {
+    const lv = gLv(st.gi);
+    document.getElementById("heroSyncPill").textContent = `Aktif: ${gRegionLabel(st.gi)} · Level ${lv}/10`;
+  }
+
+  function renderDec() {
+    const ths = META.thresholds || [];
+    document.getElementById("dPills").innerHTML = C10.map((col, idx) => {
+      const lv = idx + 1;
+      const th = ths[idx];
+      const tip = th ? `Level ${lv}: ${fmt(th.min, 1)}–${fmt(th.max, 1)} ppb (${fmt(th.n, 0)} grid)` : `Level ${lv}`;
+      return `<button class="dp${st.dec === lv ? " active" : ""}" type="button" title="${tip}" style="background:${col};color:${lvFg(lv)};" onclick="setDec(${lv})"><span>Lv ${lv}</span><small>P${idx * 10}–${lv * 10}</small></button>`;
+    }).join("");
+    const has = st.dec !== null;
+    document.getElementById("dRst").classList.toggle("hidden", !has);
+    document.getElementById("dHint").classList.toggle("hidden", has);
+  }
+
+  function renderInspector() {
+    const gi = st.gi;
+    const [kab, prov] = gReg(gi);
+    const [cLa, cLo] = st.clickedLatLng || gCenter(gi);
+    const ch4 = gCh4(gi), lv = gLv(gi), pct = gPct(gi);
+    const diff = ch4 - META.ch4Mean;
+
+    document.getElementById("sName").textContent = kab;
+    document.getElementById("sProv").textContent = prov ? `${prov} · Kode ${gId(gi)}` : `Kode ${gId(gi)}`;
+    document.getElementById("sCoord").textContent = `${fmt(cLa, 5)}°, ${fmt(cLo, 5)}°`;
+    document.getElementById("sRaw").textContent = `${fmt(ch4, 1)} ppb`;
+    document.getElementById("sDiff").textContent = `${fmtSigned(diff, 1)} ppb dari rata-rata`;
+    document.getElementById("sPb").textContent = `P${(lv - 1) * 10}–P${lv * 10}`;
+    document.getElementById("sKat").textContent = `${lvKat(lv)} (${fmt(pct, 1)}%)`;
+
+    const bd = document.getElementById("sLvBadge");
+    bd.textContent = `Level ${lv}/10`;
+    bd.style.background = C10[lv - 1];
+    bd.style.color = lvFg(lv);
+    document.getElementById("sLvTxt").textContent = `${lv} dari 10 (${lvKat(lv)})`;
+    document.getElementById("sLvPlain").textContent = lvPlain(lv);
+    document.getElementById("sLvMeter").innerHTML = C10.map((col, idx) => {
+      const k = idx + 1;
+      return `<span class="${k === lv ? "cur" : (k < lv ? "on" : "")}" style="background:${col};"></span>`;
+    }).join("");
+
+    const lcItems = [
+      ["Sawah", gLc(gi, 0), "#d98a1c"],
+      ["Hutan", gLc(gi, 1), "#1d7a4c"],
+      ["Mangrove", gLc(gi, 2), "#0b7a92"]
+    ];
+    document.getElementById("sLcBars").innerHTML = lcItems.map(([lbl, v, col]) => `
+      <div class="lc-row">
+        <span style="font-weight:700;color:var(--ink-soft);">${lbl}</span>
+        <div class="lc-trk"><div class="lc-fil" style="width:${Math.min(100, v)}%;background:${col};"></div></div>
+        <span class="mono" style="text-align:right;font-size:10.5px;">${fmt(v, 1)}%</span>
+      </div>`).join("");
+
+    const an = analyzeGrid(gi);
+    const t = an.topAll;
+    const arah = t.val >= 0 ? "menaikkan" : "menurunkan";
+    document.getElementById("sSummary").textContent = `Faktor utama: ${t.name.toLowerCase()} (${arah} ${fmt(t.abs, 1)} ppb). ${an.awdSelf || an.awdLag ? "Sawah di area/sekitar disarankan memakai pengairan hemat air (AWD)." : ""}`;
+
+    const pArr = GRID_PES.get(gi) || [];
+    const pBox = document.getElementById("sPesBox");
+    const jBtn = document.getElementById("btnJumpPes");
+    if (pArr.length > 0) {
+      pBox.textContent = `◆ Ada ${pArr.length} pesantren di dalam grid ini (salah satunya: ${PES[pArr[0]].n}).`;
+      jBtn.textContent = `Buka Rekomendasi Pesantren di Grid Ini (${pArr.length}) →`;
+    } else {
+      pBox.textContent = "Tidak ada pesantren tepat di dalam grid 5×5 km ini.";
+      jBtn.textContent = "Cari Pesantren Terdekat →";
+    }
+  }
+
+  function renderProvColors() {
+    if (!provGeoLayer) return;
+    const sumMap = new Map(PROV_DATA.summary.map(x => [x.name, x]));
+    provGeoLayer.setStyle((feat) => provStyle(feat.properties.name, sumMap));
+    const activeLayer = provLayersByName.get(st.provName);
+    if (activeLayer && activeLayer.bringToFront) activeLayer.bringToFront();
+  }
+
+  function renderProvTable() {
+    const sortBy = document.getElementById("provSort").value;
+    const rows = PROV_DATA.summary.slice();
+    if (sortBy === "desc") rows.sort((a, b) => b.ch4Mean - a.ch4Mean);
+    else if (sortBy === "asc") rows.sort((a, b) => a.ch4Mean - b.ch4Mean);
+    else if (sortBy === "name") rows.sort((a, b) => a.name.localeCompare(b.name, "id"));
+    else if (sortBy === "pes") rows.sort((a, b) => b.nPes - a.nPes);
+
+    const minM = Math.min(...rows.map(x => x.ch4Mean));
+    const maxM = Math.max(...rows.map(x => x.ch4Mean));
+    const span = maxM - minM || 1;
+
+    document.getElementById("pTb").innerHTML = rows.map(pr => {
+      const fill = st.mode === "pct" ? C10[pr.lv - 1] : RAW_HEX[rawIndex(pr.ch4Mean)];
+      const barPct = Math.max(10, Math.round(((pr.ch4Mean - minM) / span) * 100));
+      const safeName = esc(pr.name).replace(/'/g, "&#39;");
+      return `<tr class="${pr.name === st.provName ? "active" : ""}" onclick="pickProv('${pr.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}', true)">
+        <td><span class="kdot" style="background:${fill};"></span>${safeName}</td>
+        <td class="mono">${fmt(pr.ch4Mean, 1)} ppb</td>
+        <td><span class="lv-badge" style="background:${C10[pr.lv - 1]};color:${lvFg(pr.lv)};font-size:10px;padding:2px 7px;">Lv ${pr.lv}</span></td>
+        <td class="mono">${fmt(pr.nPes, 0)}</td>
+        <td><span class="mbar-t"><span class="mbar-f" style="width:${barPct}%;background:${fill};"></span></span></td>
+      </tr>`;
+    }).join("");
+
+    const cur = PROV_DATA.summary.find(x => x.name === st.provName);
+    if (cur) {
+      document.getElementById("provSelChip").textContent = `${cur.name} · ${fmt(cur.ch4Mean, 1)} ppb · Level ${cur.lv}/10`;
+      document.getElementById("provActionWrap").innerHTML = `<button class="cta-ghost cta-sm" type="button" onclick="resetProvMap()">Reset Peta Provinsi</button> <button class="cta-ghost cta-sm" type="button" onclick="zoomMainToProv('${cur.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')">Perbesar ${esc(cur.name)} di Peta Utama →</button>`;
+    }
+  }
+
+  function renderFactors() {
+    const gi = st.gi;
+    const an = analyzeGrid(gi);
+    const [la, lo] = st.clickedLatLng || gCenter(gi);
+    const isSelf = st.scope === "self";
+    const items = isSelf ? an.selfItems : an.lagItems;
+
+    document.getElementById("c2Tag").textContent = `${gRegionLabel(gi)} · Level ${gLv(gi)}/10 · ${fmt(gCh4(gi), 1)} ppb`;
+    document.getElementById("c2Coord").textContent = `${fmt(la, 5)}°, ${fmt(lo, 5)}°`;
+    document.getElementById("c2NatMean").textContent = `${fmt(META.ch4Mean, 1)} ppb`;
+    document.getElementById("shTitle").innerHTML = `<span class="kd"></span> Faktor Pengaruh — ${isSelf ? "Daerah Sendiri" : "Wilayah Tetangga"}`;
+
+    const top = items[0];
+    const isPos = top.val >= 0;
+    const ban = document.getElementById("hlBan");
+    ban.className = `banner ${isPos ? "pos" : "neg"}`;
+    document.getElementById("hlCh").textContent = isPos ? "!" : "✦";
+    const ht = document.getElementById("hlTop");
+    ht.style.color = isPos ? "var(--pos)" : "var(--neg)";
+    ht.textContent = isPos ? "Prioritas Utama · Faktor Penaik Terkuat (#1)" : "Pelindung Utama · Faktor Penurun Terkuat (#1)";
+    document.getElementById("hlTtl").textContent = `${top.name} (${fmtSigned(top.val, 2)} ppb)`;
+    document.getElementById("hlSub").textContent = explainFactor(top.k, top.isLag, top.val, top.pct);
+
+    document.getElementById("lolliWrap").innerHTML = items.map((it, i) => {
+      const pos = it.val >= 0;
+      const cls = pos ? "pos" : "neg";
+      const ratio = an.maxAbs > 0 ? (it.abs / an.maxAbs) : 0;
+      const half = Math.max(2, Math.round(ratio * 44));
+      const headLeft = pos ? (50 + half) : (50 - half);
+      const absW = Math.max(5, Math.round(ratio * 100));
+      return `
+        <div class="lolli-row${i === 0 ? " top" : ""} ${cls}-row">
+          <div class="lolli-main">
+            <div class="rk-wrap">
+              <div class="rk-dia"><span>#${i + 1}</span></div>
+              <div>
+                <div style="font-weight:800;font-size:13.5px;color:var(--ink);">${it.name}</div>
+                <div style="font-size:11px;color:var(--ink-muted);">Tutupan: <strong>${fmt(it.pct, 1)}%</strong> · ${strengthWord(it.abs, an.maxAbs)}</div>
+                <div class="abs-bar"><span style="width:${absW}%;"></span></div>
+              </div>
+            </div>
+            <div>
+              <div class="lolli-track">
+                <div class="lolli-zero"></div>
+                <div class="lolli-stem ${cls}" style="width:${half}%;"></div>
+                <div class="lolli-head ${cls}" style="left:${headLeft}%;"></div>
+              </div>
+            </div>
+            <div class="dir-col">
+              <span class="dir-pill ${cls}">${pos ? "↑ Menaikkan" : "↓ Menurunkan"}</span>
+              <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--ink);">${fmtSigned(it.val, 2)} ppb</span>
+            </div>
+          </div>
+          <div class="lolli-note">${esc(explainFactor(it.k, it.isLag, it.val, it.pct))}</div>
+        </div>`;
+    }).join("");
+
+    document.getElementById("shBar1").style.width = `${an.selfShare}%`;
+    document.getElementById("shBar2").style.width = `${an.lagShare}%`;
+    document.getElementById("sbSelfVal").textContent = `${an.selfShare}%`;
+    document.getElementById("sbLagVal").textContent = `${an.lagShare}%`;
+    document.getElementById("sbSelf").classList.toggle("dom", an.selfShare >= an.lagShare);
+    document.getElementById("sbLag").classList.toggle("dom", an.lagShare > an.selfShare);
+    document.getElementById("shDom").textContent = an.selfShare >= an.lagShare ? "Dominan: Sendiri" : "Dominan: Tetangga";
+    document.getElementById("shDomNote").textContent = an.selfShare >= an.lagShare
+      ? "Kadar metana di sini lebih banyak dipengaruhi oleh kondisi lahan di dalam area sendiri."
+      : "Kadar metana di sini lebih banyak dipengaruhi oleh kondisi lahan di 8 wilayah tetangga sekitarnya.";
+
+    // 3x3 interactive neighbor grid
+    const r0 = gRow(gi), c0 = gCol(gi);
+    document.getElementById("qTitle").innerHTML = `<span class="kd"></span> ${isSelf ? "Fokus: Area Pusat (Sendiri)" : "Fokus: 8 Wilayah Tetangga"}`;
+    document.getElementById("qDiagram").innerHTML = DIRS.map(([code, dr, dc, dname]) => {
+      if (code === "C") {
+        const cls = isSelf ? "ctr-on" : "ctr-dim";
+        return `<div class="ncell ${cls}"><strong>◆ Pusat</strong><small>Lv ${gLv(gi)}/10</small></div>`;
+      }
+      const nr = r0 + dr, nc = c0 + dc;
+      const ngi = (nr >= 0 && nr < NROWS && nc >= 0 && nc < NCOLS) ? LOOKUP[nr * NCOLS + nc] : -1;
+      if (ngi < 0) return `<div class="ncell sea"><strong>${code}</strong><small>Laut</small></div>`;
+      const [kab] = gReg(ngi);
+      const shortKab = kab.length > 13 ? kab.slice(0, 12) + "…" : kab;
+      return `<button class="ncell${isSelf ? "" : " nbr-on"}" type="button" title="${esc(dname)}: ${esc(gRegionLabel(ngi))}" onclick="jumpNeighbor(${ngi})"><strong>${code}</strong><small>${esc(shortKab)}</small><small>Lv ${gLv(ngi)}</small></button>`;
+    }).join("");
+
+    document.getElementById("btnFlipScope").textContent = isSelf
+      ? "Lihat Pengaruh Wilayah Tetangga ⇄"
+      : "Lihat Pengaruh Daerah Sendiri ⇄";
+  }
+
+  function renderPesList() {
+    const q = (document.getElementById("srch").value || "").toLowerCase().trim();
+    const provF = document.getElementById("pesProvFilter").value;
+    const matches = [];
+    for (let i = 0; i < PES.length; i++) {
+      const p = PES[i];
+      if (provF && p.p !== provF) continue;
+      const lv = gLv(p.g);
+      if (st.pfilter === "crit" && lv < 9) continue;
+      if (st.pfilter === "high" && (lv < 7 || lv > 8)) continue;
+      if (st.pfilter === "mid" && lv >= 7) continue;
+      if (q && !p.n.toLowerCase().includes(q) && !p.a.toLowerCase().includes(q) && !p.k.toLowerCase().includes(q)) continue;
+      matches.push(i);
+    }
+    document.getElementById("pCountChip").textContent = `${fmt(matches.length, 0)} pesantren`;
+    const slice = matches.slice(0, st.pesLimit);
+    document.getElementById("pGrid").innerHTML = slice.map(i => {
+      const p = PES[i];
+      const lv = gLv(p.g);
+      const act = buildPesAction(i);
+      const lblMap = { awd: "AWD", rebo: "Reboisasi", mang: "Mangrove" };
+      const tags = act.callouts.map(c => `<span class="p-tag ${c.k}">${lblMap[c.k] || c.k}</span>`);
+      return `<button class="pcard${i === st.pi ? " active" : ""}" type="button" onclick="selectPes(${i})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+          <strong style="font-size:12.5px;color:var(--pandan);line-height:1.25;">${esc(p.n)}</strong>
+          <span class="lv-badge" style="background:${C10[lv - 1]};color:${lvFg(lv)};font-size:10px;padding:2px 7px;flex-shrink:0;">Lv ${lv}</span>
+        </div>
+        <div style="font-size:11px;color:var(--ink-muted);">${esc(p.k)}${p.p ? ", " + esc(p.p) : ""}</div>
+        <div class="p-tags">${tags.join("")}</div>
+      </button>`;
+    }).join("") || `<div style="font-size:12px;color:var(--ink-muted);padding:14px;text-align:center;">Tidak ada pesantren yang cocok dengan pencarian.</div>`;
+
+    const moreBtn = document.getElementById("btnMorePes");
+    const rem = matches.length - slice.length;
+    if (rem > 0) {
+      moreBtn.textContent = `Tampilkan lebih banyak (${fmt(rem, 0)} tersisa)`;
+      moreBtn.classList.remove("hidden");
+    } else {
+      moreBtn.classList.add("hidden");
+    }
+  }
+
+  function renderPesDetail(skipMap) {
+    if (!PES.length) return;
+    const p = PES[st.pi];
+    const gi = p.g;
+    const lv = gLv(gi);
+    const ch4 = gCh4(gi);
+    const act = buildPesAction(st.pi);
+    st.curTargetGi = act.tgt ? act.tgt.gi : -1;
+
+    document.getElementById("phName").textContent = p.n;
+    document.getElementById("phLoc").textContent = p.a;
+    document.getElementById("phCoord").textContent = `Koordinat: ${fmt(p.la, 5)}°, ${fmt(p.lo, 5)}°`;
+    document.getElementById("phCh4").textContent = `CH₄: ${fmt(ch4, 1)} ppb`;
+    const lvEl = document.getElementById("phLv");
+    lvEl.textContent = `Level ${lv}/10 · ${lvKat(lv)}`;
+    lvEl.style.background = C10[lv - 1];
+    lvEl.style.color = lvFg(lv);
+    document.getElementById("phGmaps").href = `https://www.google.com/maps?q=${p.la},${p.lo}`;
+
+    // Callouts
+    document.getElementById("bcoWrap").innerHTML = act.callouts.map(c => `
+      <div class="bco ${c.k}">
+        <div class="bco-ico" aria-hidden="true">${c.ico}</div>
+        <div>
+          <div class="bco-k">${esc(c.tag)}</div>
+          <div style="font-family:var(--font-head);font-size:13.5px;font-weight:800;color:var(--ink);margin-top:1px;">${esc(c.ttl)}</div>
+          <div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px;">${esc(c.txt)}</div>
+        </div>
+      </div>`).join("");
+
+    const activeK = new Set(act.callouts.map(c => c.k));
+    const allK = [["awd", "Pengairan AWD (Sawah)"], ["rebo", "Reboisasi (Hutan)"], ["mang", "Rehabilitasi Mangrove"]];
+    const off = allK.filter(([k]) => !activeK.has(k));
+    document.getElementById("inactiveCo").innerHTML = off.length
+      ? off.map(([, lbl]) => `<span class="ico-dim">${lbl}: bukan prioritas utama</span>`).join("")
+      : `<span class="ico-dim">Ketiga jenis aksi menjadi perhatian di lokasi ini.</span>`;
+
+    // Action cards
+    document.getElementById("aSId").textContent = gRegionLabel(gi);
+    document.getElementById("aSTxt").textContent = act.sIntro;
+    document.getElementById("aSList").innerHTML = act.sSteps.map(x => `<li>${esc(x)}</li>`).join("");
+
+    const tPill = document.getElementById("aTgt");
+    const tBtn = document.getElementById("btnZoomTgt");
+    if (act.tgt) {
+      const [tLa, tLo] = gCenter(act.tgt.gi);
+      document.getElementById("aLDir").textContent = `Arah: ${act.tgt.dname}`;
+      tPill.textContent = `◆ ${gRegionLabel(act.tgt.gi)} · ${fmt(tLa, 4)}°, ${fmt(tLo, 4)}°`;
+      tPill.classList.remove("hidden");
+      tBtn.classList.remove("hidden");
+    } else {
+      document.getElementById("aLDir").textContent = "Perairan";
+      tPill.classList.add("hidden");
+      tBtn.classList.add("hidden");
+    }
+    document.getElementById("aLTxt").textContent = act.lIntro;
+    document.getElementById("aLList").innerHTML = act.lSteps.map(x => `<li>${esc(x)}</li>`).join("");
+
+    document.getElementById("zNote").textContent = act.tgt
+      ? `Area pesantren: ${gRegionLabel(gi)} · Target tetangga: ${gRegionLabel(act.tgt.gi)} (${act.tgt.dname}). Klik kotak mana saja di peta untuk melihat detailnya.`
+      : `Area pesantren: ${gRegionLabel(gi)}. Klik kotak pada peta untuk melihat koordinat dan tutupan lahannya.`;
+
+    if (st.col === 3 && !skipMap) renderPesMap(p, act);
+  }
+
+  function renderPesMap(p, act) {
+    initPesMap();
+    pesOverlay.clearLayers();
+    const gi = p.g;
+    const allBounds = L.latLngBounds([[p.la, p.lo]]);
+
+    // Draw 8 neighbors
+    for (const nb of act.an.nbrs) {
+      const nbB = gBounds(nb.gi);
+      allBounds.extend(nbB);
+      const isT = act.tgt && nb.gi === act.tgt.gi;
+      const tCol = palHex(act.tgtBadge.k);
+      const rect = L.rectangle(nbB, {
+        color: isT ? tCol : "#4a7f61",
+        weight: isT ? 3 : 1.2,
+        dashArray: isT ? "6 4" : null,
+        fillColor: isT ? tCol : "#ffffff",
+        fillOpacity: isT ? 0.24 : 0.08
+      }).addTo(pesOverlay);
+      const [nLa, nLo] = gCenter(nb.gi);
+      const tip = `${nb.dname}: ${gRegionLabel(nb.gi)} (${fmt(nLa, 4)}°, ${fmt(nLo, 4)}°) · Sawah ${fmt(gLc(nb.gi, 0), 1)}%, Hutan ${fmt(gLc(nb.gi, 1), 1)}%, Mangrove ${fmt(gLc(nb.gi, 2), 1)}%`;
+      rect.on("click", () => {
+        document.getElementById("zNote").textContent = tip;
+        L.popup().setLatLng([nLa, nLo]).setContent(
+          `<div class="pop-title">${esc(gRegionLabel(nb.gi))} (${esc(nb.dname)})</div>` +
+          `<div class="pop-coord">${fmt(nLa, 5)}°, ${fmt(nLo, 5)}°</div>` +
+          `<div class="pop-row"><span>Sawah / Hutan / Mangrove</span><strong>${fmt(gLc(nb.gi, 0), 1)}% / ${fmt(gLc(nb.gi, 1), 1)}% / ${fmt(gLc(nb.gi, 2), 1)}%</strong></div>` +
+          `<div class="pop-row"><span>Tingkat Metana</span><strong>Level ${gLv(nb.gi)}/10 (${fmt(gCh4(nb.gi), 1)} ppb)</strong></div>`
+        ).openOn(pesMap);
+      });
+      if (isT) {
+        L.marker([nLa, nLo], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "co-map-icon",
+            html: `<span class="co-badge-map" style="background:${tCol};">${nb.code} ★ ${act.tgtBadge.text}</span>`,
+            iconSize: [0, 0]
+          })
+        }).addTo(pesOverlay);
+      } else {
+        L.marker([nLa, nLo], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "dir-map-icon",
+            html: `<span class="dir-badge-map">${nb.code}</span>`,
+            iconSize: [0, 0]
+          })
+        }).addTo(pesOverlay);
+      }
+    }
+
+    // Center grid (self)
+    const selfB = gBounds(gi);
+    allBounds.extend(selfB);
+    const sRect = L.rectangle(selfB, {
+      color: "#175737", weight: 3, fillColor: "#3f9c6b", fillOpacity: 0.22
+    }).addTo(pesOverlay);
+    sRect.on("click", () => {
+      document.getElementById("zNote").textContent = `Grid Sendiri: ${gRegionLabel(gi)} (${fmt(p.la, 4)}°, ${fmt(p.lo, 4)}°) · Sawah ${fmt(gLc(gi, 0), 1)}%, Hutan ${fmt(gLc(gi, 1), 1)}%, Mangrove ${fmt(gLc(gi, 2), 1)}%`;
+    });
+
+    // Pesantren ketupat pin
+    const pinHtml = `<div style="transform:translate(-50%,-50%);text-align:center;">
+      <svg width="28" height="28" viewBox="0 0 36 36" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.35));">
+        <g transform="translate(18,18) rotate(45)">
+          <rect x="-11" y="-11" width="22" height="22" rx="3.5" fill="#175737" stroke="#e5f3a8" stroke-width="2.5"/>
+          <rect x="-3.5" y="-3.5" width="7" height="7" fill="#e5f3a8"/>
+        </g>
+      </svg>
+    </div>`;
+    L.marker([p.la, p.lo], {
+      icon: L.divIcon({ className: "ket-pin-icon", html: pinHtml, iconSize: [0, 0] })
+    }).addTo(pesOverlay).bindPopup(
+      `<div class="pop-title">${esc(p.n)}</div>` +
+      `<div class="pop-coord">${fmt(p.la, 5)}°, ${fmt(p.lo, 5)}°</div>` +
+      `<div style="margin-top:4px;font-size:11.5px;">${esc(p.a)}</div>`
+    );
+
+    // Self callout badge slightly below top edge of self grid
+    const [cLa, cLo] = gCenter(gi);
+    const topLa = selfB[1][0] - (selfB[1][0] - cLa) * 0.35;
+    L.marker([topLa, cLo], {
+      interactive: false,
+      icon: L.divIcon({
+        className: "co-map-icon",
+        html: `<span class="co-badge-map" style="background:${palHex(act.selfBadge.k)};">SINI · ${act.selfBadge.text}</span>`,
+        iconSize: [0, 0]
+      })
+    }).addTo(pesOverlay);
+
+    pesMap.fitBounds(allBounds, { padding: [24, 24] });
+  }
+
+  // ---- Selection & Actions ----
+  function selectGrid(gi, openPop, pesIdxHint) {
+    st.gi = gi;
+    if (mainSelRect) mainSelRect.setBounds(gBounds(gi));
+    const pArr = GRID_PES.get(gi) || [];
+    if (pesIdxHint >= 0) st.pi = pesIdxHint;
+    else if (pArr.length > 0 && !pArr.includes(st.pi)) st.pi = pArr[0];
+
+    const [, prov] = gReg(gi);
+    if (prov && PROV_DATA.summary.some(x => x.name === prov)) {
+      st.provName = prov;
+      renderProvColors();
+      renderProvTable();
+    }
+    updateHeroSync();
+    renderInspector();
+    if (st.col === 2) renderFactors();
+
+    if (openPop && mainMap) {
+      const [la, lo] = st.clickedLatLng || gCenter(gi);
+      const lv = gLv(gi);
+      const pesHtml = pesIdxHint >= 0
+        ? `<div style="margin-top:5px;padding:4px 7px;background:#eaf6ec;border-radius:7px;font-weight:700;color:#175737;">◆ ${esc(PES[pesIdxHint].n)}</div>`
+        : (pArr.length > 0 ? `<div class="pop-row"><span>Pesantren di grid ini</span><strong>${pArr.length}</strong></div>` : "");
+      mainPopup = L.popup().setLatLng([la, lo]).setContent(
+        `<div class="pop-title">${esc(gRegionLabel(gi))}</div>` +
+        `<div class="pop-coord">${fmt(la, 5)}°, ${fmt(lo, 5)}°</div>` +
+        `<div class="pop-row"><span>Kadar Metana</span><strong>${fmt(gCh4(gi), 1)} ppb</strong></div>` +
+        `<div class="pop-row"><span>Tingkat Prioritas</span><strong style="color:${lv >= 8 ? "#b8281c" : "#175737"};">Level ${lv}/10 (${lvKat(lv)})</strong></div>` +
+        pesHtml +
+        `<div class="pop-acts">` +
+          `<button class="pop-btn" type="button" onclick="switchCol(2)">Faktor Penyebab</button>` +
+          `<button class="pop-btn sec" type="button" onclick="openNearestOrGridPes()">Pesantren</button>` +
+        `</div>`
+      ).openOn(mainMap);
+    }
+  }
+
+  window.switchCol = function (n) {
+    st.col = n;
+    for (let i = 1; i <= 3; i++) {
+      const btn = document.getElementById(`navCol${i}`);
+      const view = document.getElementById(`viewCol${i}`);
+      const on = (i === n);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      view.classList.toggle("hidden", !on);
+    }
+    if (n === 1) {
+      setTimeout(() => { if (mainMap) { mainMap.invalidateSize(); gridLayer.redraw(); } if (provMap) provMap.invalidateSize(); }, 60);
+    } else if (n === 2) {
+      renderFactors();
+    } else if (n === 3) {
+      renderPesList();
+      renderPesDetail(true);
+      setTimeout(() => {
+        initPesMap();
+        pesMap.invalidateSize();
+        if (PES.length) renderPesMap(PES[st.pi], buildPesAction(st.pi));
+      }, 60);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.setMode = function (m) {
+    st.mode = m;
+    document.getElementById("bRaw").classList.toggle("active", m === "raw");
+    document.getElementById("bPct").classList.toggle("active", m === "pct");
+    document.getElementById("lRaw").classList.toggle("hidden", m !== "raw");
+    document.getElementById("lPct").classList.toggle("hidden", m !== "pct");
+    document.getElementById("mTag").textContent = m === "pct" ? "Persentil (Level 1–10)" : "Nilai Asli (Raw · ppb)";
+    if (gridLayer) gridLayer.redraw();
+    renderProvColors();
+    renderProvTable();
+  };
+
+  window.setDec = function (lv) {
+    st.dec = (st.dec === lv) ? null : lv;
+    renderDec();
+    if (gridLayer) gridLayer.redraw();
+  };
+
+  window.setProvView = function (v) {
+    st.pview = v;
+    document.getElementById("pvBoth").classList.toggle("active", v === "both");
+    document.getElementById("pvMap").classList.toggle("active", v === "map");
+    document.getElementById("pvTbl").classList.toggle("active", v === "tbl");
+    const mw = document.getElementById("provMapWrap"), tw = document.getElementById("provTblWrap");
+    mw.classList.toggle("hidden", v === "tbl");
+    tw.classList.toggle("hidden", v === "map");
+    mw.classList.toggle("full-span", v === "map");
+    tw.classList.toggle("full-span", v === "tbl");
+    if (v !== "tbl" && provMap) setTimeout(() => provMap.invalidateSize(), 60);
+  };
+
+  window.pickProv = function (name, zoomProvMap) {
+    st.provName = name;
+    renderProvColors();
+    renderProvTable();
+    if (zoomProvMap && provMap) {
+      const info = PROV_DATA.summary.find(x => x.name === name);
+      if (info && info.bbox) provMap.fitBounds([[info.bbox[0], info.bbox[1]], [info.bbox[2], info.bbox[3]]], { padding: [18, 18] });
+    }
+  };
+
+  window.zoomMainToProv = function (name) {
+    const info = PROV_DATA.summary.find(x => x.name === name);
+    if (info && info.bbox && mainMap) {
+      mainMap.fitBounds([[info.bbox[0], info.bbox[1]], [info.bbox[2], info.bbox[3]]], { padding: [24, 24] });
+      window.scrollTo({ top: 140, behavior: "smooth" });
+    }
+  };
+
+  window.setBasemap = function (which, kind) {
+    if (which === "main" && mainMap) {
+      st.bmMain = kind;
+      if (mainTile) mainMap.removeLayer(mainTile);
+      mainTile = makeTileLayer(kind, () => document.getElementById("mainOffline").classList.remove("hidden"));
+      if (mainTile) mainTile.addTo(mainMap);
+      if (mainOutline) mainOutline.setStyle({ fillOpacity: kind === "plain" ? 0.85 : 0.0, opacity: kind === "sat" ? 0.85 : 0.65, color: kind === "sat" ? "#e5f3a8" : "#2d6a49" });
+    } else if (which === "pes" && pesMap) {
+      st.bmPes = kind;
+      if (pesTile) pesMap.removeLayer(pesTile);
+      pesTile = makeTileLayer(kind);
+      if (pesTile) pesTile.addTo(pesMap);
+      if (pesOutline) pesOutline.setStyle({ fillOpacity: kind === "plain" ? 0.85 : 0.0, opacity: kind === "sat" ? 0.8 : 0.55, color: kind === "sat" ? "#e5f3a8" : "#2d6a49" });
+    }
+  };
+
+  window.togglePesDots = function (on) { st.showPesDots = !!on; if (gridLayer) gridLayer.redraw(); };
+  window.setGridOpacity = function (val) { st.opacity = Math.max(0.3, Math.min(1, Number(val) / 100)); if (gridLayer) gridLayer.redraw(); };
+  window.resetMainMap = function () { if (mainMap) mainMap.fitBounds(IDN_BOUNDS, { padding: [10, 10] }); };
+  window.zoomToSelectedGrid = function () { if (mainMap) mainMap.setView(st.clickedLatLng || gCenter(st.gi), 11); };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+  }
+
+  window.resetProvMap = function () { if (provMap) provMap.fitBounds(IDN_BOUNDS, { padding: [8, 8] }); };
+
+  window.copyCurrentCoord = function () {
+    const [la, lo] = st.clickedLatLng || gCenter(st.gi);
+    const txt = `${la.toFixed(6)}, ${lo.toFixed(6)}`;
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(() => {});
+      copied = true;
+    } else if (document.createElement && document.body && document.execCommand) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { copied = document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+    showToast(copied ? `Koordinat disalin: ${txt}` : `Koordinat: ${txt}`);
+  };
+
+  window.onRegSearch = function () {
+    const q = (document.getElementById("regSearch").value || "").toLowerCase().trim();
+    const dd = document.getElementById("regDd");
+    if (!q) { dd.classList.add("hidden"); return; }
+    const hits = SEARCH_ITEMS.filter(x => x.label.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q)).slice(0, 10);
+    if (!hits.length) {
+      dd.innerHTML = `<div style="padding:9px 12px;font-size:11.5px;color:var(--ink-muted);">Wilayah tidak ditemukan.</div>`;
+    } else {
+      dd.innerHTML = hits.map((h, idx) => `<button type="button" onclick="pickSearchItem(${idx})"><span>${esc(h.label)}</span><span class="sub">${esc(h.sub)}</span></button>`).join("");
+      window.__lastSearchHits = hits;
+    }
+    dd.classList.remove("hidden");
+  };
+
+  window.pickSearchItem = function (idx) {
+    const h = (window.__lastSearchHits || [])[idx];
+    document.getElementById("regDd").classList.add("hidden");
+    if (!h) return;
+    document.getElementById("regSearch").value = h.label;
+    if (h.kind === "prov") {
+      window.pickProv(h.name, true);
+      if (h.bbox && mainMap) mainMap.fitBounds([[h.bbox[0], h.bbox[1]], [h.bbox[2], h.bbox[3]]], { padding: [22, 22] });
+    } else {
+      st.clickedLatLng = gCenter(h.gi);
+      selectGrid(h.gi, true, -1);
+      if (mainMap) mainMap.setView([h.lat, h.lon], 10);
+    }
+  };
+
+  window.setScope = function (s) {
+    st.scope = s;
+    document.getElementById("bSelf").classList.toggle("active", s === "self");
+    document.getElementById("bLag").classList.toggle("active", s === "lag");
+    renderFactors();
+  };
+  window.flipScope = function () { window.setScope(st.scope === "self" ? "lag" : "self"); };
+  window.jumpNeighbor = function (ngi) {
+    st.clickedLatLng = gCenter(ngi);
+    selectGrid(ngi, false, -1);
+    renderFactors();
+  };
+
+  window.openNearestOrGridPes = function () {
+    const pArr = GRID_PES.get(st.gi) || [];
+    if (pArr.length > 0) {
+      st.pi = pArr[0];
+    } else if (PES.length > 0) {
+      const [la, lo] = st.clickedLatLng || gCenter(st.gi);
+      let bestI = 0, bestD = Infinity;
+      for (let i = 0; i < PES.length; i++) {
+        const d = (PES[i].la - la) ** 2 + (PES[i].lo - lo) ** 2;
+        if (d < bestD) { bestD = d; bestI = i; }
+      }
+      st.pi = bestI;
+      st.gi = PES[bestI].g;
+      st.clickedLatLng = [PES[bestI].la, PES[bestI].lo];
+      if (mainSelRect) mainSelRect.setBounds(gBounds(st.gi));
+      updateHeroSync();
+      renderInspector();
+      showToast(`Menampilkan pesantren terdekat: ${PES[bestI].n}`);
+    }
+    window.switchCol(3);
+  };
+
+  window.resetAndRenderPesList = function () { st.pesLimit = 40; renderPesList(); };
+  window.showMorePes = function () { st.pesLimit += 50; renderPesList(); };
+  window.setPesFilter = function (f) {
+    st.pfilter = f;
+    st.pesLimit = 40;
+    ["all", "crit", "high", "mid"].forEach(k => {
+      document.getElementById("fp" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === f);
+    });
+    renderPesList();
+  };
+  window.selectPes = function (idx) {
+    st.pi = idx;
+    const p = PES[idx];
+    st.gi = p.g;
+    st.clickedLatLng = [p.la, p.lo];
+    if (mainSelRect) mainSelRect.setBounds(gBounds(st.gi));
+    updateHeroSync();
+    renderInspector();
+    renderPesList();
+    renderPesDetail();
+  };
+  window.resetPesMap = function () { if (pesMap && PES.length) renderPesMap(PES[st.pi], buildPesAction(st.pi)); };
+  window.zoomToTargetNbr = function () {
+    if (pesMap && st.curTargetGi >= 0) pesMap.fitBounds(gBounds(st.curTargetGi), { padding: [36, 36] });
+  };
+  window.renderProvTable = renderProvTable;
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.querySelector(".reg-search-wrap");
+    if (wrap && !wrap.contains(e.target)) document.getElementById("regDd").classList.add("hidden");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "1") window.switchCol(1);
+    if (e.key === "2") window.switchCol(2);
+    if (e.key === "3") window.switchCol(3);
+  });
+
+  // ---- Boot ----
+  document.getElementById("heroPeriod").textContent = `◆ ${META.periode}`;
+  document.getElementById("footPeriod").textContent = META.periode;
+  document.getElementById("heroStats").textContent = `${PROV_DATA.summary.length} Provinsi · ${fmt(N, 0)} Grid · ${fmt(PES.length, 0)} Pesantren`;
+  document.getElementById("rawMinLbl").textContent = `${fmt(META.ch4Min, 1)} ppb`;
+  document.getElementById("rawMeanLbl").textContent = `${fmt(META.ch4Mean, 1)} ppb`;
+  document.getElementById("rawMaxLbl").textContent = `${fmt(META.ch4Max, 1)} ppb`;
+
+  const pesProvs = Array.from(new Set(PES.map(p => p.p).filter(Boolean))).sort((a, b) => a.localeCompare(b, "id"));
+  const sel = document.getElementById("pesProvFilter");
+  sel.innerHTML = `<option value="">Semua Provinsi (${pesProvs.length})</option>` + pesProvs.map(pr => `<option value="${esc(pr)}">${esc(pr)}</option>`).join("");
+
+  renderDec();
+  initMainMap();
+  initProvMap();
+  renderProvTable();
+  selectGrid(st.gi, false, -1);
+})();
+</script>
+</body>
+</html>
