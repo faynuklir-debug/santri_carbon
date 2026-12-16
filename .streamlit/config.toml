@@ -1,0 +1,14 @@
+[theme]
+primaryColor = "#175737"
+backgroundColor = "#e3efe5"
+secondaryBackgroundColor = "#f2f8f3"
+textColor = "#153123"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false
+
+[server]
+headless = true
+maxMessageSize = 50
