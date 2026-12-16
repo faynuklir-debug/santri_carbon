@@ -46,9 +46,7 @@ def _check_required_files() -> list[str]:
 
 
 @st.cache_resource(show_spinner="Menyiapkan peta interaktif Indonesia...")
-def build_html_bundle() -> str:
-    html = (ASSETS_DIR / "index.html").read_text(encoding="utf-8")
-
+def build_html_bundle(html: str) -> str:
     css_local = ASSETS_DIR / "leaflet.min.css"
     js_local = ASSETS_DIR / "leaflet.min.js"
     if css_local.is_file() and js_local.is_file():
@@ -105,7 +103,9 @@ def main() -> None:
         st.stop()
 
     try:
-        html_doc = build_html_bundle()
+        # Include the template content in Streamlit's cache key after a deployment.
+        template = (ASSETS_DIR / "index.html").read_text(encoding="utf-8")
+        html_doc = build_html_bundle(template)
     except Exception as exc:
         st.error("Gagal memuat data dashboard. Silakan periksa kembali kelengkapan file paket.")
         st.caption(str(exc))
