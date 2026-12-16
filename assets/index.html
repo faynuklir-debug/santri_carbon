@@ -384,6 +384,7 @@
   .lmap-prov { width: 100%; height: 340px; background: #d9ece0; }
   .lmap-pes { width: 100%; height: 340px; background: #d9ece0; }
   .leaflet-container { font-family: var(--font-body); }
+  .leaflet-container.local-light { background: #e7f3f5; }
   .leaflet-popup-content-wrapper {
     border-radius: 14px; border: 1.5px solid var(--border-strong);
     box-shadow: 0 10px 24px rgba(23, 87, 55, 0.2);
@@ -861,7 +862,7 @@
 
           <div class="map-box">
             <div id="mainMap" class="lmap" aria-label="Peta interaktif kadar metana Indonesia"></div>
-            <div id="mainOffline" class="map-offline-badge hidden">Tanpa internet · Menampilkan batas wilayah &amp; data peta</div>
+            <div id="mainOffline" class="map-offline-badge hidden">Peta dasar gagal dimuat · Batas wilayah dan data tetap tersedia</div>
           </div>
 
           <div class="map-status-bar">
@@ -1669,10 +1670,9 @@
   function makeTileLayer(kind, onOffline) {
     const opts = { maxZoom: 18, errorTileUrl: BLANK_TILE };
     let tl = null;
-    if (kind === "light") {
-      tl = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", Object.assign({ subdomains: "abcd", attribution: "&copy; OpenStreetMap &copy; CARTO" }, opts));
-    } else if (kind === "osm") {
-      tl = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", Object.assign({ attribution: "&copy; OpenStreetMap" }, opts));
+    // Light and plain use the bundled province geometry, without remote tiles.
+    if (kind === "osm") {
+      tl = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", Object.assign({ attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>' }, opts));
     } else if (kind === "sat") {
       tl = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", Object.assign({ attribution: "&copy; Esri" }, opts));
     }
@@ -1885,13 +1885,12 @@
     gp.style.zIndex = "350";
     gp.style.pointerEvents = "none";
 
-    mainTile = makeTileLayer("light", () => document.getElementById("mainOffline").classList.remove("hidden"));
-    mainTile.addTo(mainMap);
     mainOutline = L.geoJSON(PROV_DATA.geojson, {
       pane: "outlinePane",
       interactive: false,
       style: { color: "#2d6a49", weight: 1.0, opacity: 0.7, fillColor: "#f3f9f1", fillOpacity: 0.0 }
     }).addTo(mainMap);
+    window.setBasemap("main", st.bmMain);
     gridLayer = new GridCanvasLayer().addTo(mainMap);
     mainSelRect = L.rectangle(gBounds(st.gi), { color: "#0b2e1c", weight: 3, fillColor: "#e5f3a8", fillOpacity: 0.2, interactive: false }).addTo(mainMap);
     mainMap.fitBounds(IDN_BOUNDS, { padding: [10, 10] });
@@ -1973,12 +1972,11 @@
     if (pesMapReady) return;
     pesMapReady = true;
     pesMap = L.map("pesMap", { zoomControl: true, preferCanvas: true, minZoom: 5, maxZoom: 17 });
-    pesTile = makeTileLayer(st.bmPes);
-    if (pesTile) pesTile.addTo(pesMap);
     pesOutline = L.geoJSON(PROV_DATA.geojson, {
       interactive: false,
       style: { color: "#2d6a49", weight: 0.9, opacity: 0.55, fillColor: "#f3f9f1", fillOpacity: 0.0 }
     }).addTo(pesMap);
+    window.setBasemap("pes", st.bmPes);
     pesOverlay = L.layerGroup().addTo(pesMap);
   }
 
@@ -2499,19 +2497,34 @@
   };
 
   window.setBasemap = function (which, kind) {
-    if (which === "main" && mainMap) {
+    const isMain = which === "main";
+    const map = isMain ? mainMap : pesMap;
+    const outline = isMain ? mainOutline : pesOutline;
+    if (!map || !outline) return;
+    const previous = isMain ? mainTile : pesTile;
+    if (previous) map.removeLayer(previous);
+    const badge = isMain ? document.getElementById("mainOffline") : null;
+    if (badge) badge.classList.add("hidden");
+    const tile = makeTileLayer(kind, badge && (() => {
+      if (map.hasLayer(tile)) badge.classList.remove("hidden");
+    }));
+    if (isMain) {
       st.bmMain = kind;
-      if (mainTile) mainMap.removeLayer(mainTile);
-      mainTile = makeTileLayer(kind, () => document.getElementById("mainOffline").classList.remove("hidden"));
-      if (mainTile) mainTile.addTo(mainMap);
-      if (mainOutline) mainOutline.setStyle({ fillOpacity: kind === "plain" ? 0.85 : 0.0, opacity: kind === "sat" ? 0.85 : 0.65, color: kind === "sat" ? "#e5f3a8" : "#2d6a49" });
-    } else if (which === "pes" && pesMap) {
+      mainTile = tile;
+    } else {
       st.bmPes = kind;
-      if (pesTile) pesMap.removeLayer(pesTile);
-      pesTile = makeTileLayer(kind);
-      if (pesTile) pesTile.addTo(pesMap);
-      if (pesOutline) pesOutline.setStyle({ fillOpacity: kind === "plain" ? 0.85 : 0.0, opacity: kind === "sat" ? 0.8 : 0.55, color: kind === "sat" ? "#e5f3a8" : "#2d6a49" });
+      pesTile = tile;
     }
+    if (tile) tile.addTo(map);
+    const light = kind === "light";
+    const satellite = kind === "sat";
+    map.getContainer().classList.toggle("local-light", light);
+    outline.setStyle({
+      fillColor: light ? "#fdfdf8" : "#f3f9f1",
+      fillOpacity: light ? 1 : (kind === "plain" ? 0.85 : 0),
+      opacity: satellite ? (isMain ? 0.85 : 0.8) : (isMain ? 0.65 : 0.55),
+      color: satellite ? "#e5f3a8" : "#2d6a49"
+    });
   };
 
   window.togglePesDots = function (on) { st.showPesDots = !!on; if (gridLayer) gridLayer.redraw(); };
